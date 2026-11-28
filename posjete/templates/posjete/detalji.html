@@ -10,6 +10,17 @@
   {% elif posjeta.je_zavrsena %}<span class="badge text-bg-light border">Završena</span>{% endif %}
 </div>
 
+{% if posjeta.je_otkazana %}
+  <div class="alert alert-secondary small">
+    <i class="bi bi-x-octagon"></i> Otkazana{% if posjeta.otkazao %}: {{ posjeta.otkazao }}{% endif %}, {{ posjeta.otkazana_u|date:"d.m.Y. H:i" }}.
+  </div>
+{% elif user.je_admin and not posjeta.je_zavrsena %}
+  <div class="d-flex gap-2 mb-3">
+    <a href="{% url 'posjete:izmjena' posjeta.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Uredi</a>
+    <a href="{% url 'posjete:otkazivanje' posjeta.pk %}" class="btn btn-outline-danger btn-sm ms-auto"><i class="bi bi-x-circle"></i> Otkaži posjetu</a>
+  </div>
+{% endif %}
+
 <div class="card mb-3"><div class="card-body">
   <dl class="row mb-0 small">
     <dt class="col-4 col-sm-3 text-muted fw-normal">Dolazak</dt><dd class="col-8 col-sm-9">{{ posjeta.datum_dolaska|date:"d.m.Y. H:i" }}</dd>

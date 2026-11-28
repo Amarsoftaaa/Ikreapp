@@ -107,7 +107,11 @@ Svaki događaj šalje email i notifikaciju u aplikaciji (zvonce s brojem neproč
   - Novi status **U procesu** (dodan 28.11.2026., nije bio u izvornom planu).
   - Komentar je obavezan samo za "Nije obavljeno".
 - **Faza 3 – gotova**: početna (brojke, nadolazeće posjete kao lista i kalendar, zadnje obavijesti), Moje obaveze (filteri po statusu i sekciji, odgovor s kartice), Historija vođe, Upiti za admina (pretraga, stanje, status sekcija, period, samo moje, paginacija). Upiti su u `posjete/upiti.py`.
-- Sljedeće: faza 5 (izmjene i otkazivanje posjete), pa faza 6 (notifikacije).
+- **Faza 5 – gotova**: izmjena posjete (`posjete/servisi.izmijeni_posjetu`), dodavanje i uklanjanje sekcija, otkazivanje uz neobavezan razlog.
+  - Izmjena podataka ili gostiju → svi aktivni zadaci na čekanje; izmjena roka ili napomene sekcije → samo taj zadatak. Stari odgovor i komentar ostaju samo u historiji.
+  - Ponovo dodana sekcija vraća svoj ranije otkazani zadatak (jedan zadatak po sekciji na posjeti).
+  - Otkazivanje se ne može poništiti. Završena posjeta se ne može ni mijenjati ni otkazati.
+- Sljedeće: faza 6 (notifikacije: zvonce, emailovi, podsjetnici, kašnjenja). Servisi već vraćaju događaje (nove / izmijenjene / uklonjene zadatke) i imaju TODO na mjestima za obavijesti.
 
 ## Otvoreno
 

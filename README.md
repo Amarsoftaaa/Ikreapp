@@ -129,7 +129,7 @@ Poslovna pravila su u `servisi.py` fajlovima svake aplikacije, a view-ovi samo �
 | 2 | Najava posjete, automatsko kreiranje zadataka | ✅ |
 | 3 | Početna, Moje obaveze, Historija, Upiti | ✅ |
 | 4 | Odgovori vođa i promjena odgovora | ✅ |
-| 5 | Izmjena i otkazivanje posjete, dodavanje i uklanjanje sekcija | ⏳ |
+| 5 | Izmjena i otkazivanje posjete, dodavanje i uklanjanje sekcija | ✅ |
 | 6 | Obavijesti: zvonce, emailovi, podsjetnici, kašnjenja | ⏳ |
 | 7 | Završetak: mobilni dizajn, PWA, testiranje, predaja za hosting | ⏳ |
 

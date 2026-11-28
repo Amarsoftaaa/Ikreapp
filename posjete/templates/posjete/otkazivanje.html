@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block naslov %}Otkazivanje posjete{% endblock %}
+{% block sadrzaj %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <a href="{{ posjeta.get_absolute_url }}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> {{ posjeta.naziv_gostiju }}</a>
+  <div class="card mt-2"><div class="card-body">
+    <h1 class="h5">Otkazati posjetu „{{ posjeta.naziv_gostiju }}“?</h1>
+    <p class="small text-muted mb-2">{{ posjeta.datum_dolaska|date:"d.m.Y. H:i" }} – {{ posjeta.datum_odlaska|date:"d.m.Y. H:i" }}</p>
+    <ul class="small">
+      {% if zadaci %}
+        <li>Otkazuju se zadaci: <strong>{% for z in zadaci %}{{ z.sekcija }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>.</li>
+      {% endif %}
+      <li>Posjeta i historija ostaju sačuvani, ali se otkazivanje ne može poništiti.</li>
+    </ul>
+    <form method="post">
+      {% csrf_token %}
+      <label class="form-label" for="razlog">Razlog otkazivanja (neobavezno)</label>
+      <textarea name="razlog" id="razlog" rows="2" maxlength="2000" class="form-control mb-3" placeholder="Npr. gosti su odgodili dolazak"></textarea>
+      <button class="btn btn-danger">Otkaži posjetu</button>
+      <a href="{{ posjeta.get_absolute_url }}" class="btn btn-link">Odustani</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

@@ -95,6 +95,89 @@ def nova(request):
     )
 
 
+@samo_admin
+def izmjena(request, pk):
+    posjeta = get_object_or_404(Posjeta.objects.prefetch_related("gosti"), pk=pk)
+    if posjeta.je_otkazana or posjeta.je_zavrsena:
+        messages.error(request, "Otkazana ili završena posjeta se ne može mijenjati.")
+        return redirect(posjeta)
+
+    zadaci = {z.sekcija_id: z for z in posjeta.zadaci.select_related("sekcija", "vodja")}
+    # Aktivne sekcije + one koje su već na posjeti (i ako su u međuvremenu deaktivirane).
+    sekcije = (
+        Sekcija.objects.filter(Q(aktivna=True) | Q(pk__in=zadaci.keys()))
+        .select_related("vodja")
+        .order_by("naziv")
+    )
+    data = request.POST if request.method == "POST" else None
+    form = PosjetaForm(data, instance=posjeta)
+    gosti = GostiFormSet(
+        data,
+        prefix="gosti",
+        initial=[
+            {"ime_i_prezime": g.ime_i_prezime, "institucija": g.institucija, "funkcija": g.funkcija}
+            for g in posjeta.gosti.all()
+        ],
+    )
+    s_forme = sekcije_forme(sekcije, data, zadaci)
+
+    if data is not None:
+        posjeta_ok = form.is_valid()
+        gosti_ok = gosti.is_valid()
+        izabrane = provjeri_sekcije(s_forme, form)
+        if posjeta_ok and gosti_ok and izabrane:
+            # Forma je vec upisala vrijednosti u instancu; servis poredi sa stanjem iz baze.
+            podaci = {polje: form.cleaned_data[polje] for polje in servisi.POLJA_POSJETE}
+            try:
+                dogadjaji = servisi.izmijeni_posjetu(
+                    posjeta, request.user, podaci, gosti.gosti, izabrane
+                )
+            except servisi.IzmjenaNijeMoguca as greska:
+                messages.error(request, str(greska))
+                return redirect(posjeta)
+            messages.success(request, opis_izmjena(dogadjaji))
+            return redirect(posjeta)
+
+    return render(
+        request,
+        "posjete/forma.html",
+        {"form": form, "gosti": gosti, "sekcije_forme": s_forme, "posjeta": posjeta},
+    )
+
+
+def opis_izmjena(dogadjaji):
+    """Poruka adminu nakon izmjene, npr. "Spremljeno. Na čekanje vraćeno: Kolači."."""
+    dijelovi = []
+    for kljuc, naziv in [
+        ("izmijenjene", "Na čekanje vraćeno"),
+        ("nove", "Dodano"),
+        ("uklonjene", "Otkazano"),
+    ]:
+        if dogadjaji[kljuc]:
+            dijelovi.append(f"{naziv}: {', '.join(z.sekcija.naziv for z in dogadjaji[kljuc])}.")
+    if not dijelovi:
+        return "Nije bilo izmjena."
+    return "Izmjene su spremljene. " + " ".join(dijelovi)
+
+
+@samo_admin
+def otkazivanje(request, pk):
+    posjeta = get_object_or_404(upiti_db.posjete_sa_zadacima(), pk=pk)
+    if posjeta.je_otkazana or posjeta.je_zavrsena:
+        messages.error(request, "Posjeta je već otkazana ili završena.")
+        return redirect(posjeta)
+    if request.method == "POST":
+        try:
+            otkazani = servisi.otkazi_posjetu(posjeta, request.user, request.POST.get("razlog", ""))
+        except servisi.IzmjenaNijeMoguca as greska:
+            messages.error(request, str(greska))
+        else:
+            messages.warning(request, f"Posjeta je otkazana. Otkazanih zadataka: {len(otkazani)}.")
+        return redirect(posjeta)
+    aktivni = [z for z in posjeta.zadaci.all() if z.status != Zadatak.Status.OTKAZANO]
+    return render(request, "posjete/otkazivanje.html", {"posjeta": posjeta, "zadaci": aktivni})
+
+
 @login_required
 def detalji(request, pk):
     posjeta = get_object_or_404(upiti_db.posjete_sa_zadacima(), pk=pk)

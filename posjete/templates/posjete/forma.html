@@ -1,10 +1,20 @@
 {% extends "base.html" %}
 {% load static %}
-{% block naslov %}Nova posjeta{% endblock %}
+{% block naslov %}{% if posjeta %}Izmjena posjete{% else %}Nova posjeta{% endif %}{% endblock %}
 {% block sadrzaj %}
 <div class="row justify-content-center"><div class="col-lg-8">
-<a href="{% url 'posjete:upiti' %}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> Posjete</a>
-<h1 class="h4 my-2">Nova posjeta</h1>
+{% if posjeta %}
+  <a href="{{ posjeta.get_absolute_url }}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> {{ posjeta.naziv_gostiju }}</a>
+  <h1 class="h4 my-2">Izmjena posjete</h1>
+  <div class="alert alert-info small">
+    <i class="bi bi-info-circle"></i>
+    Izmjena podataka ili gostiju vraća <strong>sve</strong> zadatke na „Na čekanju“, a izmjena roka ili napomene samo zadatak te sekcije.
+    Vođe moraju ponovo odgovoriti. Ako uklonite oznaku sa sekcije, njen zadatak se otkazuje.
+  </div>
+{% else %}
+  <a href="{% url 'posjete:upiti' %}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> Posjete</a>
+  <h1 class="h4 my-2">Nova posjeta</h1>
+{% endif %}
 
 <form method="post" novalidate id="forma-posjete">
   {% csrf_token %}
@@ -45,6 +55,9 @@
         <div class="form-check p-3 ps-5 mb-0">
           {{ sf.ukljucena }}
           <label class="form-check-label fw-semibold" for="{{ sf.ukljucena.id_for_label }}">{{ sf.sekcija.naziv }}</label>
+          {% if sf.zadatak %}
+            <div class="small">Sada: {% include "posjete/_status.html" with z=sf.zadatak %}{% if sf.zadatak.status == "OTKAZANO" %} <span class="text-muted">– označite da je ponovo dodate</span>{% endif %}</div>
+          {% endif %}
           <div class="small text-muted">
             {% if sf.sekcija.ima_vodju %}<i class="bi bi-person"></i> {{ sf.sekcija.vodja }}
             {% else %}<span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Nema vođu – zadatak će čekati dodjelu</span>{% endif %}
@@ -64,8 +77,8 @@
   </div></div>
 
   <div class="d-flex gap-2 mb-4">
-    <button class="btn btn-primary flex-grow-1 flex-sm-grow-0">Spremi posjetu</button>
-    <a href="{% url 'posjete:upiti' %}" class="btn btn-link">Odustani</a>
+    <button class="btn btn-primary flex-grow-1 flex-sm-grow-0">{% if posjeta %}Spremi izmjene{% else %}Spremi posjetu{% endif %}</button>
+    <a href="{% if posjeta %}{{ posjeta.get_absolute_url }}{% else %}{% url 'posjete:upiti' %}{% endif %}" class="btn btn-link">Odustani</a>
   </div>
 </form>
 </div></div>

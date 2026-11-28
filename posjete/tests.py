@@ -130,7 +130,7 @@ def test_zavrsena_posjeta_se_ne_moze_najaviti(admin_klijent, kolaci):
     data = podaci_forme(
         [kolaci], datum_dolaska=dt(timedelta(days=-2)), datum_odlaska=dt(timedelta(days=-1))
     )
-    assert "već završila" in greske(admin_klijent.post(reverse("posjete:nova"), data))
+    assert "već prošlo" in greske(admin_klijent.post(reverse("posjete:nova"), data))
 
 
 def test_oznacena_sekcija_trazi_rok(admin_klijent, kolaci):

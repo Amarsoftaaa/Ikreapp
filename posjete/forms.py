@@ -28,7 +28,7 @@ class PosjetaForm(BootstrapMixin, forms.ModelForm):
         if dolazak and odlazak and odlazak <= dolazak:
             self.add_error("datum_odlaska", "Odlazak mora biti poslije dolaska.")
         if odlazak and odlazak <= timezone.now():
-            self.add_error("datum_odlaska", "Posjeta koja je već završila ne može se najaviti.")
+            self.add_error("datum_odlaska", "Vrijeme odlaska je već prošlo.")
         return podaci
 
 
@@ -77,9 +77,20 @@ class SekcijaNaPosjetiForm(BootstrapMixin, forms.Form):
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
-    def __init__(self, *args, sekcija, **kwargs):
+    def __init__(self, *args, sekcija, zadatak=None, **kwargs):
         self.sekcija = sekcija
+        self.zadatak = zadatak  # postojeći zadatak kod izmjene posjete
         kwargs.setdefault("prefix", f"sekcija-{sekcija.pk}")
+        if zadatak is not None and zadatak.status != Zadatak.Status.OTKAZANO:
+            kwargs.setdefault(
+                "initial",
+                {
+                    "ukljucena": True,
+                    "rok_od": zadatak.rok_od,
+                    "rok_do": zadatak.rok_do,
+                    "napomena": zadatak.napomena_za_sekciju,
+                },
+            )
         super().__init__(*args, **kwargs)
         self.fields["ukljucena"].label = sekcija.naziv
         self.fields["ukljucena"].widget.attrs["data-sekcija-prekidac"] = ""
@@ -104,8 +115,10 @@ class SekcijaNaPosjetiForm(BootstrapMixin, forms.Form):
         return podaci
 
 
-def sekcije_forme(sekcije, data=None):
-    return [SekcijaNaPosjetiForm(data, sekcija=s) for s in sekcije]
+def sekcije_forme(sekcije, data=None, zadaci=None):
+    """Po jedna forma za svaku sekciju; `zadaci` je {sekcija_id: Zadatak} kod izmjene."""
+    zadaci = zadaci or {}
+    return [SekcijaNaPosjetiForm(data, sekcija=s, zadatak=zadaci.get(s.pk)) for s in sekcije]
 
 
 def provjeri_sekcije(forme, posjeta_form):
