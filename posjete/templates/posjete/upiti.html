@@ -3,27 +3,49 @@
 {% block sadrzaj %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h4 mb-0">Upiti</h1>
-  <a href="{% url 'posjete:nova' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nova posjeta</a>
+  <a href="{% url 'posjete:nova' %}" class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nova posjeta</a>
 </div>
 
-<form method="get" class="card mb-3" id="filteri"
+<form method="get" class="card filteri mb-3" id="filteri" role="search" aria-label="Filteri posjeta"
       hx-get="{% url 'posjete:upiti' %}" hx-target="#rezultati" hx-push-url="true"
       hx-trigger="input changed delay:400ms from:input[type=search], change">
-  <div class="card-body pb-2">
-    <div class="mb-2">{{ form.q }}</div>
-    <div class="row g-2">
-      <div class="col-6 col-md-3">{{ form.stanje }}</div>
-      <div class="col-6 col-md-3">{{ form.status }}</div>
-      <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.od.id_for_label }}">Od</label>{{ form.od }}</div>
-      <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.do.id_for_label }}">Do</label>{{ form.do }}</div>
-      <div class="col-12 col-md-2 d-flex align-items-end">
-        <div class="form-check mb-2">{{ form.samo_moje }}<label class="form-check-label" for="{{ form.samo_moje.id_for_label }}">Samo moje</label></div>
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="filter-naziv" for="{{ form.q.id_for_label }}">Pretraga</label>
+        <div class="polje-s-ikonom">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          {{ form.q }}
+        </div>
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="filter-naziv" for="{{ form.stanje.id_for_label }}">Posjete</label>
+        {{ form.stanje }}
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="filter-naziv" for="{{ form.status.id_for_label }}">Status sekcija</label>
+        {{ form.status }}
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="filter-naziv" for="{{ form.od.id_for_label }}">Od</label>
+        {{ form.od }}
+      </div>
+      <div class="col-6 col-lg-2">
+        <label class="filter-naziv" for="{{ form.do.id_for_label }}">Do</label>
+        {{ form.do }}
       </div>
     </div>
-    {% for greska in form.do.errors %}<div class="text-danger small">{{ greska }}</div>{% endfor %}
-    <noscript><button class="btn btn-primary btn-sm mt-2">Traži</button></noscript>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
+      <div class="form-check form-switch mb-0">
+        {{ form.samo_moje }}
+        <label class="form-check-label" for="{{ form.samo_moje.id_for_label }}">Samo posjete koje sam ja najavio/la</label>
+      </div>
+      <noscript><button class="btn btn-primary btn-sm">Traži</button></noscript>
+    </div>
+    {% for greska in form.do.errors %}<div class="text-danger small mt-2" role="alert">{{ greska }}</div>{% endfor %}
   </div>
 </form>
 
-<div id="rezultati">{% include "posjete/_upiti_rezultati.html" %}</div>
+<div id="rezultati" aria-live="polite">{% include "posjete/_upiti_rezultati.html" %}</div>
 {% endblock %}

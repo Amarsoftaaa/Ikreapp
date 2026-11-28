@@ -235,7 +235,9 @@ def test_upiti_po_statusu_sekcije(admin_klijent, admin, vodja, kolaci, vise_posj
 def test_upiti_htmx_vraca_samo_rezultate(admin_klijent, vise_posjeta):
     o = admin_klijent.get(reverse("posjete:upiti"), {"q": "Amra"}, HTTP_HX_REQUEST="true")
     html = o.content.decode()
-    assert "Pronađeno: 1" in html and "<html" not in html
+    assert o.context["stranica"].paginator.count == 1
+    assert "Pronađeno" in html and "<html" not in html
+    assert "Očisti filtere (1)" in html
 
 
 def test_upiti_paginacija(admin_klijent, admin, kolaci):

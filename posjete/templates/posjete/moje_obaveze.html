@@ -24,9 +24,8 @@
 {% for z in zadaci %}
   {% include "posjete/_obaveza_kartica.html" with form=None %}
 {% empty %}
-  <div class="card"><div class="card-body text-center text-muted py-5">
-    <i class="bi bi-check2-all fs-2"></i>
-    <div>Nema zadataka za ovaj filter.</div>
+  <div class="card"><div class="card-body prazno">
+    <i class="bi bi-check2-all" aria-hidden="true"></i>Nema zadataka za ovaj filter.
   </div></div>
 {% endfor %}
 <p class="small text-muted mt-3">Prikazani su zadaci za posjete koje još nisu završile. Završene su u <a href="{% url 'posjete:historija' %}">Historiji</a>.</p>

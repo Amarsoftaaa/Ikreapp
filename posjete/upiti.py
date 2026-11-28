@@ -70,7 +70,7 @@ def posjete_sa_zadacima(zadaci=None):
 
 
 STANJA_POSJETE = {
-    "nadolazece": "Nadolazeće i u toku",
+    "nadolazece": "Nadolazeće",
     "zavrsene": "Završene",
     "otkazane": "Otkazane",
     "sve": "Sve",

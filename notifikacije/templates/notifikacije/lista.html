@@ -13,14 +13,19 @@
 <div class="list-group">
   {% for n in stranica %}
     <a href="{% url 'notifikacije:otvori' n.pk %}" class="list-group-item list-group-item-action py-3 {% if not n.procitano %}obavijest-nova{% endif %}">
-      <div class="d-flex justify-content-between gap-2">
-        <span class="{% if not n.procitano %}fw-semibold{% endif %}">{{ n.naslov }}</span>
-        <span class="small text-muted text-nowrap">{{ n.kreirano|date:"d.m. H:i" }}</span>
+      <div class="d-flex gap-2">
+        {% if not n.procitano %}<span class="obavijest-tacka" aria-label="Nepročitano"></span>{% endif %}
+        <div class="min-w-0 flex-grow-1">
+          <div class="d-flex justify-content-between gap-2">
+            <span class="{% if not n.procitano %}fw-semibold{% endif %}">{{ n.naslov }}</span>
+            <span class="small text-muted text-nowrap broj">{{ n.kreirano|date:"d.m. H:i" }}</span>
+          </div>
+          {% if n.tekst %}<div class="small text-muted mt-1">{{ n.tekst|linebreaksbr|truncatewords_html:40 }}</div>{% endif %}
+        </div>
       </div>
-      {% if n.tekst %}<div class="small text-muted mt-1">{{ n.tekst|linebreaksbr|truncatewords_html:40 }}</div>{% endif %}
     </a>
   {% empty %}
-    <div class="list-group-item text-center text-muted py-5"><i class="bi bi-bell-slash fs-2"></i><div>Nema obavijesti.</div></div>
+    <div class="list-group-item prazno"><i class="bi bi-bell-slash" aria-hidden="true"></i>Nema obavijesti.</div>
   {% endfor %}
 </div>
 {% include "posjete/_paginacija.html" %}

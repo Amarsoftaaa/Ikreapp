@@ -1,12 +1,12 @@
 {# Kartica zadatka u "Moje obaveze", s odgovorom direktno s kartice (HTMX mijenja cijelu karticu). #}
-<div class="card mb-2 {% if z.kasni %}border-start border-danger border-4{% elif z.izmijenjeno_oznaka %}border-start border-info border-4{% endif %}" id="obaveza-{{ z.pk }}">
-  <div class="card-body py-3">
+<div class="card mb-2 {% if z.kasni %}akcent-kasni{% elif z.izmijenjeno_oznaka %}akcent-izmijenjeno{% endif %}" id="obaveza-{{ z.pk }}">
+  <div class="card-body">
     <div class="d-flex justify-content-between gap-2">
       <div class="min-w-0">
         <div class="fw-semibold">{{ z.sekcija }}</div>
         <a href="{{ z.posjeta.get_absolute_url }}" class="small text-decoration-none text-truncate d-block">{{ z.posjeta.naziv_gostiju }}</a>
       </div>
-      <div class="text-end flex-shrink-0">{% include "posjete/_status.html" %}</div>
+      <div class="d-flex flex-wrap justify-content-end gap-1 flex-shrink-0">{% include "posjete/_status.html" %}</div>
     </div>
     <div class="small text-muted mt-1">
       <i class="bi bi-clock"></i> {{ z.rok_od|date:"d.m.Y. H:i" }} – {{ z.rok_do|date:"d.m.Y. H:i" }}

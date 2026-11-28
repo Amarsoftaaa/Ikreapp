@@ -1,7 +1,15 @@
-<div class="small text-muted mb-2">Pronađeno: {{ stranica.paginator.count }}</div>
+<div class="d-flex justify-content-between align-items-center mb-2 small">
+  <span class="text-muted">Pronađeno: <strong class="text-body broj">{{ stranica.paginator.count }}</strong></span>
+  {% if broj_filtera %}
+    <a href="{% url 'posjete:upiti' %}" class="fw-semibold"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Očisti filtere ({{ broj_filtera }})</a>
+  {% endif %}
+</div>
 {% for p in stranica %}
   {% include "posjete/_kartica.html" %}
 {% empty %}
-  <div class="card"><div class="card-body text-center text-muted py-5">Nema posjeta za ove filtere.</div></div>
+  <div class="card"><div class="card-body prazno">
+    <i class="bi bi-search" aria-hidden="true"></i>Nema posjeta za ove filtere.
+    {% if broj_filtera %}<div class="mt-2"><a href="{% url 'posjete:upiti' %}" class="btn btn-outline-primary btn-sm">Očisti filtere</a></div>{% endif %}
+  </div></div>
 {% endfor %}
 {% include "posjete/_paginacija.html" %}

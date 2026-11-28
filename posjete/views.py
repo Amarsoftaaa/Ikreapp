@@ -57,7 +57,18 @@ def upiti(request):
         }
     posjete = upiti_db.filtriraj_posjete(upiti_db.posjete_sa_zadacima(), **filteri)
     stranica, upit = _stranica(request, posjete)
-    kontekst = {"form": form, "stranica": stranica, "upit": upit}
+    # Koliko je filtera promijenjeno u odnosu na zadano (za "Očisti filtere").
+    broj_filtera = sum(
+        [
+            bool(filteri.get("tekst")),
+            filteri["stanje"] != "nadolazece",
+            bool(filteri.get("status_zadatka")),
+            bool(filteri.get("od")),
+            bool(filteri.get("do")),
+            bool(filteri.get("kreirao")),
+        ]
+    )
+    kontekst = {"form": form, "stranica": stranica, "upit": upit, "broj_filtera": broj_filtera}
     sablon = "posjete/_upiti_rezultati.html" if _je_htmx(request) else "posjete/upiti.html"
     return render(request, sablon, kontekst)
 

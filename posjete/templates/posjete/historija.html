@@ -18,7 +18,7 @@
     </div>
   </a>
 {% empty %}
-  <div class="card"><div class="card-body text-center text-muted py-5">Još nema završenih posjeta.</div></div>
+  <div class="card"><div class="card-body prazno"><i class="bi bi-clock-history" aria-hidden="true"></i>Još nema završenih posjeta.</div></div>
 {% endfor %}
 {% include "posjete/_paginacija.html" %}
 {% endblock %}

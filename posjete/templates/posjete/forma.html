@@ -22,7 +22,7 @@
 
   {# 1. Podaci o posjeti #}
   <div class="card mb-3"><div class="card-body">
-    <h2 class="h6 mb-3"><span class="badge text-bg-primary me-1">1</span> Podaci o posjeti</h2>
+    <h2 class="h6 mb-3"><span class="korak">1</span> Podaci o posjeti</h2>
     {% include "includes/polje.html" with polje=form.razlog %}
     {% include "includes/polje.html" with polje=form.lokacija %}
     <div class="row">
@@ -34,7 +34,7 @@
 
   {# 2. Gosti #}
   <div class="card mb-3"><div class="card-body">
-    <h2 class="h6 mb-3"><span class="badge text-bg-primary me-1">2</span> Gosti</h2>
+    <h2 class="h6 mb-3"><span class="korak">2</span> Gosti</h2>
     {{ gosti.management_form }}
     {% for greska in gosti.non_form_errors %}<div class="alert alert-danger py-2">{{ greska }}</div>{% endfor %}
     <div id="gosti">
@@ -48,7 +48,7 @@
 
   {# 3. Sekcije #}
   <div class="card mb-3"><div class="card-body">
-    <h2 class="h6 mb-1"><span class="badge text-bg-primary me-1">3</span> Sekcije</h2>
+    <h2 class="h6 mb-1"><span class="korak">3</span> Sekcije</h2>
     <p class="small text-muted">Označite šta je potrebno. Za svaku sekciju nastaje zadatak koji dobija njen vođa.</p>
     {% for sf in sekcije_forme %}
       <div class="border rounded mb-2 sekcija-blok {% if sf.errors %}border-danger{% endif %}">

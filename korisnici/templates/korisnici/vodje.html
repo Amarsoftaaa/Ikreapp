@@ -17,32 +17,32 @@
 
 {% for v in vodje %}
   <div class="card mb-2 {% if not v.is_active %}opacity-75{% endif %}">
-    <div class="card-body py-3">
+    <div class="card-body">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <div class="min-w-0">
           <div class="fw-semibold">{{ v.ime_i_prezime }}</div>
           <div class="small text-muted text-break">{{ v.email }}{% if v.telefon %} · {{ v.telefon }}{% endif %}</div>
         </div>
         {% if not v.is_active %}
-          <span class="badge text-bg-secondary">Deaktiviran</span>
+          <span class="oznaka oznaka-otkazano"><i class="bi bi-slash-circle" aria-hidden="true"></i>Deaktiviran</span>
         {% elif not v.ima_lozinku %}
-          <span class="badge text-bg-warning">Čeka lozinku</span>
+          <span class="oznaka oznaka-cekanje"><i class="bi bi-envelope" aria-hidden="true"></i>Čeka lozinku</span>
         {% else %}
-          <span class="badge text-bg-success">Aktivan</span>
+          <span class="oznaka oznaka-obavljeno"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Aktivan</span>
         {% endif %}
       </div>
       <div class="mt-2 small">
-        {% for s in v.sekcije.all %}<span class="badge rounded-pill text-bg-light border me-1">{{ s }}</span>{% empty %}<span class="text-muted">Bez sekcija</span>{% endfor %}
+        {% for s in v.sekcije.all %}<span class="oznaka oznaka-neutralna me-1">{{ s }}</span>{% empty %}<span class="text-muted">Bez sekcija</span>{% endfor %}
       </div>
       <div class="d-flex flex-wrap gap-2 mt-3">
         {% if v.is_active %}
-          <a href="{% url 'korisnici:vodja_izmjena' v.pk %}" class="btn btn-sm btn-outline-primary">Uredi</a>
+          <a href="{% url 'korisnici:vodja_izmjena' v.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Uredi</a>
           {% if not v.ima_lozinku %}
             <form method="post" action="{% url 'korisnici:vodja_pozivnica' v.pk %}">{% csrf_token %}
-              <button class="btn btn-sm btn-outline-secondary">Pošalji pozivnicu ponovo</button>
+              <button class="btn btn-sm btn-outline-primary"><i class="bi bi-send" aria-hidden="true"></i> Pozivnica</button>
             </form>
           {% endif %}
-          <a href="{% url 'korisnici:vodja_deaktivacija' v.pk %}" class="btn btn-sm btn-outline-danger ms-auto">Deaktiviraj</a>
+          <a href="{% url 'korisnici:vodja_deaktivacija' v.pk %}" class="btn btn-sm btn-outline-danger ms-auto"><i class="bi bi-person-x" aria-hidden="true"></i> Deaktiviraj</a>
         {% else %}
           <form method="post" action="{% url 'korisnici:vodja_aktivacija' v.pk %}">{% csrf_token %}
             <button class="btn btn-sm btn-outline-primary">Ponovo aktiviraj</button>
@@ -52,7 +52,7 @@
     </div>
   </div>
 {% empty %}
-  <div class="card"><div class="card-body text-center text-muted py-5">
+  <div class="card"><div class="card-body prazno"><i class="bi bi-people" aria-hidden="true"></i>
     Još nema vođa. <a href="{% url 'korisnici:vodja_novi' %}">Dodajte prvog.</a>
   </div></div>
 {% endfor %}

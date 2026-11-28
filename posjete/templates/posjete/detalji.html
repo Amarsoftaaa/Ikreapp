@@ -32,7 +32,7 @@
   </dl>
 </div></div>
 
-<h2 class="h6 text-muted text-uppercase small">Gosti</h2>
+<h2 class="naslov-sekcije">Gosti</h2>
 <div class="list-group mb-3">
   {% for g in posjeta.gosti.all %}
     <div class="list-group-item">
@@ -42,7 +42,7 @@
   {% endfor %}
 </div>
 
-<h2 class="h6 text-muted text-uppercase small">{% if user.je_admin %}Sekcije{% else %}Vaši zadaci{% endif %}</h2>
+<h2 class="naslov-sekcije">{% if user.je_admin %}Sekcije{% else %}Vaši zadaci{% endif %}</h2>
 {% for z in zadaci %}
   <a href="{{ z.get_absolute_url }}" class="card mb-2 text-decoration-none text-body">
     <div class="card-body py-3">
