@@ -1,0 +1,7 @@
+<div class="small text-muted mb-2">Pronađeno: {{ stranica.paginator.count }}</div>
+{% for p in stranica %}
+  {% include "posjete/_kartica.html" %}
+{% empty %}
+  <div class="card"><div class="card-body text-center text-muted py-5">Nema posjeta za ove filtere.</div></div>
+{% endfor %}
+{% include "posjete/_paginacija.html" %}

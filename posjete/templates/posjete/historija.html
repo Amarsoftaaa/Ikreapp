@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block naslov %}Historija{% endblock %}
+{% block sadrzaj %}
+<h1 class="h4 mb-1">Historija</h1>
+<p class="small text-muted">Završene i otkazane posjete u kojima su učestvovale vaše sekcije. Samo za pregled.</p>
+
+{% for p in stranica %}
+  <a href="{{ p.get_absolute_url }}" class="card mb-2 text-decoration-none text-body">
+    <div class="card-body py-3">
+      <div class="d-flex justify-content-between gap-2">
+        <div class="fw-semibold text-truncate">{{ p.naziv_gostiju }}</div>
+        {% if p.je_otkazana %}<span class="badge text-bg-secondary">Otkazana</span>{% endif %}
+      </div>
+      <div class="small text-muted"><i class="bi bi-calendar-event"></i> {{ p.datum_dolaska|date:"d.m.Y. H:i" }} – {{ p.datum_odlaska|date:"d.m.Y. H:i" }}</div>
+      <div class="mt-2 d-flex flex-wrap gap-2 small">
+        {% for z in p.zadaci.all %}<span>{{ z.sekcija }}: {% include "posjete/_status.html" %}</span>{% endfor %}
+      </div>
+    </div>
+  </a>
+{% empty %}
+  <div class="card"><div class="card-body text-center text-muted py-5">Još nema završenih posjeta.</div></div>
+{% endfor %}
+{% include "posjete/_paginacija.html" %}
+{% endblock %}

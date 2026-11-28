@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block naslov %}Moje obaveze{% endblock %}
+{% block sadrzaj %}
+<h1 class="h4 mb-3">Moje obaveze</h1>
+
+<div class="nav nav-pills tabovi mb-2 gap-1">
+  {% for kljuc, naziv, broj in filteri %}
+    <a class="nav-link py-1 px-3 {% if kljuc == aktivni_filter %}active{% endif %}"
+       href="?status={{ kljuc }}{% if aktivna_sekcija %}&sekcija={{ aktivna_sekcija }}{% endif %}">
+      {{ naziv }} <span class="badge {% if kljuc == aktivni_filter %}text-bg-light{% else %}text-bg-secondary{% endif %}">{{ broj }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+{% if sekcije|length > 1 %}
+<div class="d-flex flex-wrap gap-1 mb-3 small">
+  <a href="?status={{ aktivni_filter }}" class="badge rounded-pill text-decoration-none {% if not aktivna_sekcija %}text-bg-primary{% else %}text-bg-light border{% endif %}">Sve sekcije</a>
+  {% for s in sekcije %}
+    <a href="?status={{ aktivni_filter }}&sekcija={{ s.pk }}" class="badge rounded-pill text-decoration-none {% if aktivna_sekcija == s.pk|stringformat:'s' %}text-bg-primary{% else %}text-bg-light border{% endif %}">{{ s }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% for z in zadaci %}
+  {% include "posjete/_obaveza_kartica.html" with form=None %}
+{% empty %}
+  <div class="card"><div class="card-body text-center text-muted py-5">
+    <i class="bi bi-check2-all fs-2"></i>
+    <div>Nema zadataka za ovaj filter.</div>
+  </div></div>
+{% endfor %}
+<p class="small text-muted mt-3">Prikazani su zadaci za posjete koje još nisu završile. Završene su u <a href="{% url 'posjete:historija' %}">Historiji</a>.</p>
+{% endblock %}

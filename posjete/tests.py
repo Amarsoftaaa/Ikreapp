@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from korisnici import servisi as korisnici_servisi
 from korisnici.models import Korisnik, Sekcija
+from posjete import servisi as posjete_servisi
 from posjete.models import HistorijaZadatka, Posjeta, Zadatak
 
 pytestmark = pytest.mark.django_db
@@ -160,7 +161,7 @@ def test_neoznacena_sekcija_s_losim_rokom_ne_smeta(admin_klijent, kolaci, prevoz
 # --- Pristup ---------------------------------------------------------------
 
 
-@pytest.mark.parametrize("ime", ["posjete:lista", "posjete:nova"])
+@pytest.mark.parametrize("ime", ["posjete:upiti", "posjete:nova"])
 def test_vodja_ne_moze_kreirati_ni_vidjeti_sve_posjete(vodja_klijent, ime):
     assert vodja_klijent.get(reverse(ime)).status_code == 403
 
@@ -199,11 +200,141 @@ def test_admin_vidi_sve(admin_klijent, posjeta):
 
 
 def test_stranice_se_otvaraju(admin_klijent, posjeta):
-    for url in [reverse("pocetna"), reverse("posjete:lista"), reverse("posjete:nova")]:
+    for url in [reverse("pocetna"), reverse("posjete:upiti"), reverse("posjete:nova")]:
         assert admin_klijent.get(url).status_code == 200
 
 
-def test_vodja_vidi_zadatak_na_pocetnoj(client, vodja, posjeta):
+def test_vodja_vidi_svoju_posjetu_na_pocetnoj(client, vodja, posjeta):
     client.force_login(vodja)
     odgovor = client.get(reverse("pocetna"))
-    assert [z.sekcija.naziv for z in odgovor.context["zadaci"]] == ["Kolači"]
+    [p] = odgovor.context["nadolazece"]
+    assert [z.sekcija.naziv for z in p.zadaci.all()] == ["Kolači"]  # samo svoje sekcije
+
+
+# --- Odgovori vođe (faza 4) --------------------------------------------------
+
+
+@pytest.fixture
+def moj_zadatak(posjeta):
+    return posjeta.zadaci.get(sekcija__naziv="Kolači")
+
+
+def odgovori(klijent, zadatak, status, komentar="", htmx=False):
+    zaglavlja = {"HTTP_HX_REQUEST": "true"} if htmx else {}
+    return klijent.post(
+        zadatak.get_absolute_url(), {"status": status, "komentar": komentar}, **zaglavlja
+    )
+
+
+@pytest.mark.parametrize("status", ["OBAVLJENO", "U_PROCESU", "NIJE_OBAVLJENO"])
+def test_vodja_odgovara(client, vodja, moj_zadatak, status):
+    client.force_login(vodja)
+    odgovor = odgovori(client, moj_zadatak, status, "Sve po planu")
+    assert odgovor.status_code == 302
+    moj_zadatak.refresh_from_db()
+    assert moj_zadatak.status == status
+    assert moj_zadatak.komentar == "Sve po planu"
+    assert moj_zadatak.odgovorio == vodja and moj_zadatak.odgovoreno_u
+    h = moj_zadatak.historija.first()
+    assert h.akcija == HistorijaZadatka.Akcija.ODGOVOR
+    assert (h.stari_status, h.novi_status) == ("NA_CEKANJU", status)
+
+
+def test_promjena_odgovora_u_svim_smjerovima(client, vodja, moj_zadatak):
+    client.force_login(vodja)
+    for status in ["U_PROCESU", "OBAVLJENO", "U_PROCESU", "NIJE_OBAVLJENO", "OBAVLJENO"]:
+        odgovori(client, moj_zadatak, status, f"komentar {status}")
+        moj_zadatak.refresh_from_db()
+        assert moj_zadatak.status == status
+    akcije = list(moj_zadatak.historija.values_list("akcija", flat=True))
+    # najnoviji prvi; prvi odgovor je ODGOVOR, ostali PROMJENA_ODGOVORA
+    assert akcije[-2] == HistorijaZadatka.Akcija.ODGOVOR
+    assert akcije[:4] == [HistorijaZadatka.Akcija.PROMJENA_ODGOVORA] * 4
+
+
+def test_isti_odgovor_ne_pravi_novi_zapis(client, vodja, moj_zadatak):
+    client.force_login(vodja)
+    odgovori(client, moj_zadatak, "OBAVLJENO", "ok")
+    odgovori(client, moj_zadatak, "OBAVLJENO", "ok")
+    assert moj_zadatak.historija.count() == 2  # KREIRAN + jedan ODGOVOR
+
+
+def test_nije_obavljeno_trazi_komentar(client, vodja, moj_zadatak):
+    client.force_login(vodja)
+    odgovor = odgovori(client, moj_zadatak, "NIJE_OBAVLJENO", "   ")
+    assert odgovor.status_code == 200
+    assert "zašto zadatak nije obavljen" in odgovor.content.decode()
+    moj_zadatak.refresh_from_db()
+    assert moj_zadatak.status == "NA_CEKANJU"
+
+
+def test_nepoznat_status_odbijen(client, vodja, moj_zadatak):
+    client.force_login(vodja)
+    odgovori(client, moj_zadatak, "OTKAZANO")
+    moj_zadatak.refresh_from_db()
+    assert moj_zadatak.status == "NA_CEKANJU"
+
+
+def test_htmx_vraca_samo_dio_stranice(client, vodja, moj_zadatak):
+    client.force_login(vodja)
+    odgovor = odgovori(client, moj_zadatak, "U_PROCESU", "Krenuli smo", htmx=True)
+    html = odgovor.content.decode()
+    assert odgovor.status_code == 200
+    assert 'id="odgovor-blok"' in html
+    assert "<html" not in html
+    assert "Odgovor je spremljen" in html
+    assert "U procesu" in html
+
+
+def test_admin_ne_moze_odgovarati(admin_klijent, moj_zadatak):
+    assert odgovori(admin_klijent, moj_zadatak, "OBAVLJENO").status_code == 403
+
+
+def test_tudji_vodja_ne_moze_odgovarati(client, posjeta):
+    tudji = posjeta.zadaci.get(sekcija__naziv="Prevoz")
+    drugi = Korisnik.objects.create_user(email="d@ikre.ba", password="x", ime_i_prezime="Drugi")
+    client.force_login(drugi)
+    assert odgovori(client, tudji, "OBAVLJENO").status_code == 404
+
+
+def test_odgovor_zakljucan_kad_posjeta_zavrsi(client, vodja, moj_zadatak):
+    Posjeta.objects.filter(pk=moj_zadatak.posjeta_id).update(
+        datum_dolaska=timezone.now() - timedelta(days=2),
+        datum_odlaska=timezone.now() - timedelta(hours=1),
+    )
+    client.force_login(vodja)
+    odgovori(client, moj_zadatak, "OBAVLJENO")
+    moj_zadatak.refresh_from_db()
+    assert moj_zadatak.status == "NA_CEKANJU"
+    stranica = client.get(moj_zadatak.get_absolute_url()).content.decode()
+    assert "odgovor je zaključan" in stranica
+    assert 'value="OBAVLJENO"' not in stranica
+
+
+def test_otkazan_zadatak_ne_prima_odgovor(vodja, moj_zadatak):
+    Zadatak.objects.filter(pk=moj_zadatak.pk).update(status=Zadatak.Status.OTKAZANO)
+    with pytest.raises(posjete_servisi.OdgovorNijeMoguc):
+        posjete_servisi.odgovori(moj_zadatak, vodja, "OBAVLJENO")
+
+
+def test_odgovor_skida_oznaku_izmijenjeno(vodja, moj_zadatak):
+    Zadatak.objects.filter(pk=moj_zadatak.pk).update(izmijenjeno_oznaka=True)
+    posjete_servisi.odgovori(moj_zadatak, vodja, "OBAVLJENO")
+    moj_zadatak.refresh_from_db()
+    assert not moj_zadatak.izmijenjeno_oznaka
+
+
+def test_u_procesu_poslije_roka_kasni(vodja, moj_zadatak):
+    posjete_servisi.odgovori(moj_zadatak, vodja, "U_PROCESU")
+    moj_zadatak.refresh_from_db()
+    assert not moj_zadatak.kasni
+    moj_zadatak.rok_do = timezone.now() - timedelta(minutes=1)
+    assert moj_zadatak.kasni
+    moj_zadatak.status = Zadatak.Status.OBAVLJENO
+    assert not moj_zadatak.kasni
+
+
+def test_admin_vidi_odgovor_na_posjeti(admin_klijent, vodja, posjeta, moj_zadatak):
+    posjete_servisi.odgovori(moj_zadatak, vodja, "NIJE_OBAVLJENO", "Nema brašna")
+    html = admin_klijent.get(posjeta.get_absolute_url()).content.decode()
+    assert "Nije obavljeno" in html and "Nema brašna" in html

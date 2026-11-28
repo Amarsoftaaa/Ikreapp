@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block naslov %}Upiti{% endblock %}
+{% block sadrzaj %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Upiti</h1>
+  <a href="{% url 'posjete:nova' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nova posjeta</a>
+</div>
+
+<form method="get" class="card mb-3" id="filteri"
+      hx-get="{% url 'posjete:upiti' %}" hx-target="#rezultati" hx-push-url="true"
+      hx-trigger="input changed delay:400ms from:input[type=search], change">
+  <div class="card-body pb-2">
+    <div class="mb-2">{{ form.q }}</div>
+    <div class="row g-2">
+      <div class="col-6 col-md-3">{{ form.stanje }}</div>
+      <div class="col-6 col-md-3">{{ form.status }}</div>
+      <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.od.id_for_label }}">Od</label>{{ form.od }}</div>
+      <div class="col-6 col-md-2"><label class="small text-muted" for="{{ form.do.id_for_label }}">Do</label>{{ form.do }}</div>
+      <div class="col-12 col-md-2 d-flex align-items-end">
+        <div class="form-check mb-2">{{ form.samo_moje }}<label class="form-check-label" for="{{ form.samo_moje.id_for_label }}">Samo moje</label></div>
+      </div>
+    </div>
+    {% for greska in form.do.errors %}<div class="text-danger small">{{ greska }}</div>{% endfor %}
+    <noscript><button class="btn btn-primary btn-sm mt-2">Traži</button></noscript>
+  </div>
+</form>
+
+<div id="rezultati">{% include "posjete/_upiti_rezultati.html" %}</div>
+{% endblock %}

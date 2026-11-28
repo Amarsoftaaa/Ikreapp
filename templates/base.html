@@ -57,14 +57,21 @@
     <i class="bi bi-house"></i><span>Početna</span>
   </a>
   {% if user.je_admin %}
-  <a href="{% url 'posjete:lista' %}" class="{% if ime == 'posjete:lista' or ime == 'posjete:detalji' or ime == 'posjete:zadatak' %}aktivno{% endif %}">
-    <i class="bi bi-calendar3"></i><span>Posjete</span>
+  <a href="{% url 'posjete:upiti' %}" class="{% if ime == 'posjete:upiti' or ime == 'posjete:detalji' or ime == 'posjete:zadatak' %}aktivno{% endif %}">
+    <i class="bi bi-search"></i><span>Upiti</span>
   </a>
   <a href="{% url 'posjete:nova' %}" class="nova {% if ime == 'posjete:nova' %}aktivno{% endif %}">
     <i class="bi bi-plus-circle-fill"></i><span>Nova</span>
   </a>
   <a href="{% url 'korisnici:vodje' %}" class="{% if 'korisnici:vodj' in ime or 'korisnici:sekcij' in ime %}aktivno{% endif %}">
     <i class="bi bi-gear"></i><span>Administracija</span>
+  </a>
+  {% else %}
+  <a href="{% url 'posjete:moje_obaveze' %}" class="{% if ime == 'posjete:moje_obaveze' or ime == 'posjete:zadatak' %}aktivno{% endif %}">
+    <i class="bi bi-list-check"></i><span>Obaveze</span>
+  </a>
+  <a href="{% url 'posjete:historija' %}" class="{% if ime == 'posjete:historija' or ime == 'posjete:detalji' %}aktivno{% endif %}">
+    <i class="bi bi-clock-history"></i><span>Historija</span>
   </a>
   {% endif %}
 </nav>

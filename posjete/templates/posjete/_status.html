@@ -1,7 +1,8 @@
 {# Oznaka statusa zadatka. Upotreba: {% include "posjete/_status.html" with z=zadatak %} #}
-{% if z.kasni %}<span class="badge text-bg-danger">Kasni</span>
-{% elif z.status == "NA_CEKANJU" %}<span class="badge text-bg-warning">Na čekanju</span>
+{% if z.status == "NA_CEKANJU" %}<span class="badge text-bg-warning">Na čekanju</span>
+{% elif z.status == "U_PROCESU" %}<span class="badge text-bg-primary">U procesu</span>
 {% elif z.status == "OBAVLJENO" %}<span class="badge text-bg-success">Obavljeno</span>
 {% elif z.status == "NIJE_OBAVLJENO" %}<span class="badge text-bg-danger">Nije obavljeno</span>
 {% else %}<span class="badge text-bg-secondary">Otkazano</span>{% endif %}
+{% if z.kasni %}<span class="badge text-bg-danger">Kasni</span>{% endif %}
 {% if z.izmijenjeno_oznaka %}<span class="badge text-bg-info">Izmijenjeno</span>{% endif %}

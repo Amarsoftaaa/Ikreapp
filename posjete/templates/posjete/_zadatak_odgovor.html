@@ -1,0 +1,79 @@
+{# Dio stranice zadatka koji HTMX osvježava nakon odgovora: status, forma, historija. #}
+<div id="odgovor-blok">
+  {% if htmx %}
+    {% for poruka in messages %}
+      <div class="alert alert-{% if poruka.tags == 'error' %}danger{% else %}{{ poruka.tags }}{% endif %} py-2">{{ poruka }}</div>
+    {% endfor %}
+  {% endif %}
+
+  {# Trenutni status #}
+  <div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center gap-2">
+      <span class="text-muted small">Status</span>
+      <span>{% include "posjete/_status.html" %}</span>
+    </div>
+    {% if z.je_odgovoren %}
+      {% if z.komentar %}<div class="mt-2">{{ z.komentar|linebreaksbr }}</div>{% endif %}
+      <div class="small text-muted mt-1">{{ z.odgovorio }}, {{ z.odgovoreno_u|date:"d.m.Y. H:i" }}</div>
+    {% endif %}
+    {% if z.izmijenjeno_oznaka %}
+      <div class="alert alert-info small py-2 mt-2 mb-0"><i class="bi bi-pencil"></i> Posjeta je izmijenjena nakon vašeg odgovora. Provjerite podatke i odgovorite ponovo.</div>
+    {% endif %}
+  </div></div>
+
+  {# Forma za odgovor #}
+  {% if moze_odgovoriti %}
+    {% if not otvori_formu %}
+      <button class="btn btn-outline-primary w-100 mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#forma-odgovora">
+        <i class="bi bi-arrow-repeat"></i> Promijeni odgovor
+      </button>
+    {% endif %}
+    <div id="forma-odgovora" class="collapse {% if otvori_formu %}show{% endif %}">
+      <div class="card mb-3"><div class="card-body">
+        <form method="post" action="{{ z.get_absolute_url }}"
+              hx-post="{{ z.get_absolute_url }}" hx-target="#odgovor-blok" hx-swap="outerHTML">
+          {% csrf_token %}
+          {% for greska in form.status.errors %}<div class="text-danger small mb-2">{{ greska }}</div>{% endfor %}
+          <label class="form-label" for="{{ form.komentar.id_for_label }}">Komentar</label>
+          <textarea name="komentar" id="{{ form.komentar.id_for_label }}" rows="3" maxlength="2000"
+                    class="form-control {% if form.komentar.errors %}is-invalid{% endif %}"
+                    placeholder="Npr. šta je urađeno ili šta nedostaje">{{ form.komentar.value|default_if_none:"" }}</textarea>
+          {% for greska in form.komentar.errors %}<div class="invalid-feedback d-block">{{ greska }}</div>{% endfor %}
+          <div class="form-text mb-3">Obavezan kad zadatak nije obavljen.</div>
+
+          <div class="d-grid gap-2 d-sm-flex">
+            <button name="status" value="OBAVLJENO" class="btn btn-success flex-sm-fill">
+              <i class="bi bi-check-circle"></i> Obavljeno
+            </button>
+            <button name="status" value="U_PROCESU" class="btn btn-primary flex-sm-fill">
+              <i class="bi bi-hourglass-split"></i> U procesu
+            </button>
+            <button name="status" value="NIJE_OBAVLJENO" class="btn btn-outline-danger flex-sm-fill">
+              <i class="bi bi-x-circle"></i> Nije obavljeno
+            </button>
+          </div>
+        </form>
+      </div></div>
+    </div>
+  {% elif user.pk == z.vodja_id %}
+    <div class="alert alert-light border small">
+      <i class="bi bi-lock"></i>
+      {% if z.status == "OTKAZANO" or posjeta.je_otkazana %}Zadatak je otkazan – odgovor nije potreban.
+      {% else %}Posjeta je završila – odgovor je zaključan.{% endif %}
+    </div>
+  {% endif %}
+
+  {# Historija #}
+  <h2 class="h6 text-muted text-uppercase small">Historija</h2>
+  <ul class="list-group mb-3 small">
+    {% for h in historija %}
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between gap-2">
+          <span>{{ h.get_akcija_display }}{% if h.stari_status != h.novi_status and h.novi_status %}: <strong>{{ h.get_novi_status_display }}</strong>{% endif %}</span>
+          <span class="text-muted text-nowrap">{{ h.kreirano|date:"d.m.Y. H:i" }}</span>
+        </div>
+        <div class="text-muted">{{ h.korisnik|default:"Sistem" }}{% if h.komentar %} · {{ h.komentar }}{% endif %}</div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>

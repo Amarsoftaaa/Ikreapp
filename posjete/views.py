@@ -1,38 +1,65 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch
+from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from korisnici.dozvole import samo_admin
+from korisnici.dozvole import samo_admin, samo_vodja
 from korisnici.models import Sekcija
 
 from . import servisi
-from .forms import GostiFormSet, PosjetaForm, provjeri_sekcije, sekcije_forme
+from . import upiti as upiti_db
+from .forms import (
+    GostiFormSet,
+    OdgovorForm,
+    PosjetaForm,
+    UpitiForm,
+    provjeri_sekcije,
+    sekcije_forme,
+)
 from .models import Posjeta, Zadatak
 
 
-def _posjete_sa_zadacima():
-    return Posjeta.objects.select_related("kreirao").prefetch_related(
-        "gosti",
-        Prefetch("zadaci", queryset=Zadatak.objects.select_related("sekcija", "vodja")),
-    )
+def _je_htmx(request):
+    return request.headers.get("HX-Request") == "true"
+
+
+def _stranica(request, queryset, po_stranici=20):
+    """Paginacija + querystring bez `stranica`, za linkove na druge stranice."""
+    stranica = Paginator(queryset, po_stranici).get_page(request.GET.get("stranica"))
+    upit = request.GET.copy()
+    upit.pop("stranica", None)
+    return stranica, upit.urlencode()
+
+
+# --- Upiti (admin) ---------------------------------------------------------
 
 
 @samo_admin
-def lista(request):
-    """Privremena lista za admina; pretraga i filteri dolaze u fazi 3 (Moji upiti)."""
-    sada = timezone.now()
-    posjete = _posjete_sa_zadacima()
-    return render(
-        request,
-        "posjete/lista.html",
-        {
-            "nadolazece": posjete.filter(datum_odlaska__gte=sada).order_by("datum_dolaska"),
-            "zavrsene": posjete.filter(datum_odlaska__lt=sada).order_by("-datum_dolaska")[:20],
-        },
-    )
+def upiti(request):
+    """Sve posjete svih admina, s pretragom i filterima. Rezultati se osvježavaju preko HTMX-a."""
+    form = UpitiForm(request.GET or None)
+    filteri = {"stanje": "nadolazece"}
+    if form.is_bound and form.is_valid():
+        c = form.cleaned_data
+        filteri = {
+            "stanje": c["stanje"] or "nadolazece",
+            "tekst": c["q"].strip(),
+            "od": c["od"],
+            "do": c["do"],
+            "kreirao": request.user if c["samo_moje"] else None,
+            "status_zadatka": c["status"],
+        }
+    posjete = upiti_db.filtriraj_posjete(upiti_db.posjete_sa_zadacima(), **filteri)
+    stranica, upit = _stranica(request, posjete)
+    kontekst = {"form": form, "stranica": stranica, "upit": upit}
+    sablon = "posjete/_upiti_rezultati.html" if _je_htmx(request) else "posjete/upiti.html"
+    return render(request, sablon, kontekst)
 
 
 @samo_admin
@@ -70,7 +97,7 @@ def nova(request):
 
 @login_required
 def detalji(request, pk):
-    posjeta = get_object_or_404(_posjete_sa_zadacima(), pk=pk)
+    posjeta = get_object_or_404(upiti_db.posjete_sa_zadacima(), pk=pk)
     zadaci = list(posjeta.zadaci.all())
     if not request.user.je_admin:
         # Vođa vidi posjetu samo ako ima zadatak na njoj, i to samo svoje zadatke.
@@ -82,17 +109,151 @@ def detalji(request, pk):
 
 @login_required
 def zadatak(request, pk):
+    """
+    Detalji zadatka i odgovor vođe.
+
+    POST preko HTMX-a vraća samo osvježeni dio: blok odgovora na stranici
+    zadatka, ili cijelu karticu kad je poslano iz liste "Moje obaveze"
+    (`prikaz=kartica`).
+    """
     z = get_object_or_404(
         Zadatak.objects.select_related("posjeta", "sekcija", "vodja", "odgovorio"), pk=pk
     )
-    if not request.user.je_admin and z.vodja_id != request.user.pk:
+    je_vodja_zadatka = z.vodja_id == request.user.pk
+    htmx = _je_htmx(request)
+    kartica = request.POST.get("prikaz") == "kartica"
+    if not request.user.je_admin and not je_vodja_zadatka:
         raise Http404
+
+    form = OdgovorForm()
+    spremljeno = False
+    if request.method == "POST":
+        if not je_vodja_zadatka:
+            raise PermissionDenied("Odgovara samo vođa sekcije.")
+        form = OdgovorForm(request.POST)
+        if form.is_valid():
+            try:
+                spremljeno = servisi.odgovori(
+                    z, request.user, form.cleaned_data["status"], form.cleaned_data["komentar"]
+                )
+            except servisi.OdgovorNijeMoguc as greska:
+                messages.error(request, str(greska))
+            else:
+                if spremljeno and not kartica:
+                    messages.success(request, "Odgovor je spremljen.")
+                form = OdgovorForm()
+            z.refresh_from_db()
+            if not htmx:
+                return redirect(z)
+
+    if not form.is_bound:
+        form = OdgovorForm(initial={"komentar": z.komentar})
+    kontekst = {
+        "z": z,
+        "posjeta": z.posjeta,
+        "form": form,
+        "moze_odgovoriti": je_vodja_zadatka and z.moze_odgovoriti,
+        "otvori_formu": form.is_bound or z.status == Zadatak.Status.NA_CEKANJU,
+        "htmx": htmx,
+        "spremljeno": spremljeno,
+    }
+    if htmx and kartica:
+        return render(request, "posjete/_obaveza_kartica.html", kontekst)
+    kontekst["historija"] = z.historija.select_related("korisnik")
+    if htmx:
+        return render(request, "posjete/_zadatak_odgovor.html", kontekst)
+    return render(request, "posjete/zadatak.html", kontekst)
+
+
+# --- Vođa: Moje obaveze i Historija ----------------------------------------
+
+
+@samo_vodja
+def moje_obaveze(request):
+    """Zadaci vođe na posjetama koje nisu završile, s filterom po statusu i sekciji."""
+    filter_ = request.GET.get("status", "otvoreni")
+    if filter_ not in upiti_db.FILTERI_OBAVEZA:
+        filter_ = "otvoreni"
+
+    svi = (
+        upiti_db.aktivni_zadaci()
+        .filter(vodja=request.user)
+        .select_related("posjeta", "sekcija", "odgovorio")
+        .prefetch_related("posjeta__gosti")
+    )
+    sekcije = Sekcija.objects.filter(pk__in=svi.values("sekcija")).order_by("naziv")
+    sekcija = request.GET.get("sekcija", "")
+    if sekcija.isdigit():
+        svi = svi.filter(sekcija_id=int(sekcija))
+
+    zadaci = upiti_db.filtriraj_zadatke(svi, filter_).order_by("rok_do")
+    filteri = [
+        (kljuc, naziv, upiti_db.filtriraj_zadatke(svi, kljuc).count())
+        for kljuc, (naziv, _) in upiti_db.FILTERI_OBAVEZA.items()
+    ]
     return render(
         request,
-        "posjete/zadatak.html",
+        "posjete/moje_obaveze.html",
         {
-            "z": z,
-            "posjeta": z.posjeta,
-            "historija": z.historija.select_related("korisnik"),
+            "zadaci": zadaci,
+            "filteri": filteri,
+            "aktivni_filter": filter_,
+            "sekcije": sekcije,
+            "aktivna_sekcija": sekcija,
         },
     )
+
+
+@samo_vodja
+def historija(request):
+    """Završene i otkazane posjete u kojima je vođa imao zadatak. Samo za čitanje."""
+    moji = Zadatak.objects.filter(vodja=request.user)
+    sada = timezone.now()
+    posjete = (
+        upiti_db.posjete_sa_zadacima(moji)
+        .filter(pk__in=moji.values("posjeta"))
+        .filter(Q(datum_odlaska__lt=sada) | Q(status=Posjeta.Status.OTKAZANA))
+        .order_by("-datum_dolaska")
+    )
+    stranica, upit = _stranica(request, posjete)
+    return render(request, "posjete/historija.html", {"stranica": stranica, "upit": upit})
+
+
+# --- Kalendar (dio početne) ------------------------------------------------
+
+
+def posjete_za_korisnika(korisnik):
+    """Admin vidi sve aktivne posjete, vođa samo one na kojima ima zadatak."""
+    posjete = Posjeta.objects.filter(status=Posjeta.Status.AKTIVNA).prefetch_related("gosti")
+    if not korisnik.je_admin:
+        posjete = posjete.filter(zadaci__vodja=korisnik).distinct()
+    return posjete
+
+
+@login_required
+def kalendar(request):
+    """Mjesečni kalendar; HTMX ga mijenja pri listanju mjeseci i izboru dana."""
+    return render(request, "posjete/_kalendar.html", kontekst_kalendara(request))
+
+
+def kontekst_kalendara(request):
+    prvi = upiti_db.procitaj_mjesec(request.GET.get("mjesec"))
+    sedmice = upiti_db.kalendar_mjeseca(
+        prvi.year, prvi.month, posjete_za_korisnika(request.user)
+    )
+    izabrani = request.GET.get("dan", "")
+    dan_posjete = None
+    for sedmica in sedmice:
+        for d in sedmica:
+            if d["datum"].isoformat() == izabrani:
+                dan_posjete = d
+    prethodni = (prvi - timedelta(days=1)).replace(day=1)
+    sljedeci = (prvi + timedelta(days=32)).replace(day=1)
+    return {
+        "mjesec": prvi,
+        "sedmice": sedmice,
+        "izabrani_dan": dan_posjete,
+        "prethodni": prethodni.strftime("%Y-%m"),
+        "sljedeci": sljedeci.strftime("%Y-%m"),
+        "dani_u_sedmici": ["Pon", "Uto", "Sri", "Čet", "Pet", "Sub", "Ned"],
+    }

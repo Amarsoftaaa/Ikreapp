@@ -31,8 +31,8 @@ Tabele su: korisnik, sekcija, posjeta, gost, zadatak, historija_zadatka i notifi
 
 - Svaka sekcija označena na posjeti postaje jedan **zadatak**, a vođa vidi samo svoje zadatke.
 - Sekcije su zapisi u bazi, ne fiksni checkboxovi.
-- Status zadatka: Na čekanju / Obavljeno / Nije obavljeno / Otkazano.
-- "Kasni" se ne čuva u bazi. Zadatak kasni ako je još Na čekanju, a rok_do je prošao.
+- Status zadatka: Na čekanju / U procesu / Obavljeno / Nije obavljeno / Otkazano.
+- "Kasni" se ne čuva u bazi. Zadatak kasni ako je još Na čekanju ili U procesu, a rok_do je prošao.
 - Historija bilježi svaki odgovor i svaku izmjenu (ko, kada, stari i novi status, komentar).
 
 ## Tok rada (odluke)
@@ -103,7 +103,11 @@ Svaki događaj šalje email i notifikaciju u aplikaciji (zvonce s brojem neproč
 - **Faza 2 – gotova**: forma za novu posjetu (podaci, gosti, sekcije s rokom i napomenom), automatsko kreiranje zadataka (`posjete/servisi.py`), detalji posjete i zadatka, privremena lista posjeta i početna.
   - Pravila forme: barem jedan gost i jedna sekcija; odlazak poslije dolaska i u budućnosti; rok_do ≥ rok_od i ne poslije odlaska.
   - Sekcija bez vođe: forma upozori, zadatak se kreira bez vođe i preuzima ga vođa kad mu admin dodijeli sekciju.
-- Sljedeće: faza 3 (dashboard, Moje obaveze, Moji upiti, filteri, pretraga).
+- **Faza 4 – gotova** (urađena prije faze 3): vođa odgovara Obavljeno / U procesu / Nije obavljeno uz komentar (`posjete/servisi.odgovori`), mijenja odgovor u bilo kom smjeru dok posjeta ne završi; svaki odgovor ide u historiju.
+  - Novi status **U procesu** (dodan 28.11.2026., nije bio u izvornom planu).
+  - Komentar je obavezan samo za "Nije obavljeno".
+- **Faza 3 – gotova**: početna (brojke, nadolazeće posjete kao lista i kalendar, zadnje obavijesti), Moje obaveze (filteri po statusu i sekciji, odgovor s kartice), Historija vođe, Upiti za admina (pretraga, stanje, status sekcija, period, samo moje, paginacija). Upiti su u `posjete/upiti.py`.
+- Sljedeće: faza 5 (izmjene i otkazivanje posjete), pa faza 6 (notifikacije).
 
 ## Otvoreno
 

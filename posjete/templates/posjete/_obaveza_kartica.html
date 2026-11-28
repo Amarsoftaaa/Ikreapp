@@ -1,0 +1,49 @@
+{# Kartica zadatka u "Moje obaveze", s odgovorom direktno s kartice (HTMX mijenja cijelu karticu). #}
+<div class="card mb-2 {% if z.kasni %}border-start border-danger border-4{% elif z.izmijenjeno_oznaka %}border-start border-info border-4{% endif %}" id="obaveza-{{ z.pk }}">
+  <div class="card-body py-3">
+    <div class="d-flex justify-content-between gap-2">
+      <div class="min-w-0">
+        <div class="fw-semibold">{{ z.sekcija }}</div>
+        <a href="{{ z.posjeta.get_absolute_url }}" class="small text-decoration-none text-truncate d-block">{{ z.posjeta.naziv_gostiju }}</a>
+      </div>
+      <div class="text-end flex-shrink-0">{% include "posjete/_status.html" %}</div>
+    </div>
+    <div class="small text-muted mt-1">
+      <i class="bi bi-clock"></i> {{ z.rok_od|date:"d.m.Y. H:i" }} – {{ z.rok_do|date:"d.m.Y. H:i" }}
+      {% if z.posjeta.lokacija %}· <i class="bi bi-geo-alt"></i> {{ z.posjeta.lokacija }}{% endif %}
+    </div>
+    {% if z.napomena_za_sekciju %}<div class="small mt-1"><i class="bi bi-info-circle"></i> {{ z.napomena_za_sekciju|truncatechars:140 }}</div>{% endif %}
+    {% if z.izmijenjeno_oznaka %}<div class="small text-info-emphasis mt-1"><i class="bi bi-pencil"></i> Posjeta je izmijenjena – provjerite i odgovorite ponovo.</div>{% endif %}
+    {% if z.komentar %}<div class="small mt-1"><i class="bi bi-chat-left-text"></i> {{ z.komentar|truncatechars:140 }}</div>{% endif %}
+    {% if spremljeno %}<div class="small text-success mt-1"><i class="bi bi-check2"></i> Odgovor je spremljen.</div>{% endif %}
+    {% if htmx %}{% for poruka in messages %}<div class="small text-danger mt-1">{{ poruka }}</div>{% endfor %}{% endif %}
+
+    <div class="d-flex gap-2 mt-2">
+      {% if z.moze_odgovoriti %}
+        <button class="btn btn-sm {% if z.status == 'NA_CEKANJU' %}btn-primary{% else %}btn-outline-primary{% endif %}" type="button"
+                data-bs-toggle="collapse" data-bs-target="#odgovor-{{ z.pk }}">
+          {% if z.status == "NA_CEKANJU" %}Odgovori{% else %}Promijeni odgovor{% endif %}
+        </button>
+      {% endif %}
+      <a href="{{ z.get_absolute_url }}" class="btn btn-sm btn-link ms-auto">Detalji</a>
+    </div>
+
+    {% if z.moze_odgovoriti %}
+    <div class="collapse {% if form.errors %}show{% endif %}" id="odgovor-{{ z.pk }}">
+      <form method="post" action="{{ z.get_absolute_url }}" class="mt-2"
+            hx-post="{{ z.get_absolute_url }}" hx-target="#obaveza-{{ z.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="prikaz" value="kartica">
+        <textarea name="komentar" rows="2" maxlength="2000" placeholder="Komentar"
+                  class="form-control form-control-sm {% if form.komentar.errors %}is-invalid{% endif %}">{% if form %}{{ form.komentar.value|default_if_none:"" }}{% else %}{{ z.komentar }}{% endif %}</textarea>
+        {% for greska in form.komentar.errors %}<div class="invalid-feedback d-block">{{ greska }}</div>{% endfor %}
+        <div class="d-flex flex-wrap gap-2 mt-2">
+          <button name="status" value="OBAVLJENO" class="btn btn-sm btn-success flex-fill"><i class="bi bi-check-circle"></i> Obavljeno</button>
+          <button name="status" value="U_PROCESU" class="btn btn-sm btn-primary flex-fill"><i class="bi bi-hourglass-split"></i> U procesu</button>
+          <button name="status" value="NIJE_OBAVLJENO" class="btn btn-sm btn-outline-danger flex-fill"><i class="bi bi-x-circle"></i> Nije obavljeno</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>

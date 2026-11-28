@@ -120,6 +120,7 @@ class Zadatak(models.Model):
 
     class Status(models.TextChoices):
         NA_CEKANJU = "NA_CEKANJU", "Na čekanju"
+        U_PROCESU = "U_PROCESU", "U procesu"
         OBAVLJENO = "OBAVLJENO", "Obavljeno"
         NIJE_OBAVLJENO = "NIJE_OBAVLJENO", "Nije obavljeno"
         OTKAZANO = "OTKAZANO", "Otkazano"
@@ -197,10 +198,15 @@ class Zadatak(models.Model):
     def get_absolute_url(self):
         return reverse("posjete:zadatak", args=[self.pk])
 
+    # Statusi koje vođa može izabrati kao odgovor.
+    ODGOVORI = (Status.OBAVLJENO, Status.U_PROCESU, Status.NIJE_OBAVLJENO)
+    # Zadatak nije završen: ako prođe rok, kasni.
+    OTVORENI = (Status.NA_CEKANJU, Status.U_PROCESU)
+
     @property
     def kasni(self):
-        """Rok je prosao, a odgovora još nema."""
-        return self.status == self.Status.NA_CEKANJU and timezone.now() > self.rok_do
+        """Rok je prošao, a zadatak nije ni obavljen ni odbijen."""
+        return self.status in self.OTVORENI and timezone.now() > self.rok_do
 
     @property
     def ceka_odgovor(self):
@@ -208,7 +214,8 @@ class Zadatak(models.Model):
 
     @property
     def je_odgovoren(self):
-        return self.status in (self.Status.OBAVLJENO, self.Status.NIJE_OBAVLJENO)
+        """Vođa je odgovorio (makar i "U procesu")."""
+        return self.status in self.ODGOVORI
 
     @property
     def moze_odgovoriti(self):

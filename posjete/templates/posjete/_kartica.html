@@ -13,7 +13,7 @@
     </div>
     <div class="mt-2 d-flex flex-wrap gap-1">
       {% for z in p.zadaci.all %}
-        <span class="badge rounded-pill border {% if z.status == 'OBAVLJENO' %}text-bg-success{% elif z.status == 'NIJE_OBAVLJENO' or z.kasni %}text-bg-danger{% elif z.status == 'OTKAZANO' %}text-bg-secondary{% else %}text-bg-light{% endif %}">{{ z.sekcija }}</span>
+        <span class="badge rounded-pill border {% if z.status == 'OBAVLJENO' %}text-bg-success{% elif z.status == 'NIJE_OBAVLJENO' or z.kasni %}text-bg-danger{% elif z.status == 'U_PROCESU' %}text-bg-primary{% elif z.status == 'OTKAZANO' %}text-bg-secondary{% else %}text-bg-light{% endif %}">{{ z.sekcija }}</span>
       {% endfor %}
     </div>
   </div>

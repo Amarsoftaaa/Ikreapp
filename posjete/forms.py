@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from ikre.forme import BootstrapMixin
 
-from .models import Posjeta
+from .models import Posjeta, Zadatak
 
 # <input type="datetime-local"> salje i ocekuje ovaj format.
 DATUM_VRIJEME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
@@ -129,3 +129,56 @@ def provjeri_sekcije(forme, posjeta_form):
     if not sve_ispravne:
         return None
     return [(f.sekcija, f.cleaned_data) for f in izabrane]
+
+
+class OdgovorForm(forms.Form):
+    """Odgovor vođe. Status dolazi s dugmeta koje je kliknuto."""
+
+    status = forms.ChoiceField(
+        choices=[(s.value, s.label) for s in Zadatak.ODGOVORI],
+        error_messages={"required": "Izaberite odgovor."},
+    )
+    komentar = forms.CharField(
+        label="Komentar",
+        required=False,
+        max_length=2000,
+        widget=forms.Textarea(
+            attrs={"rows": 3, "class": "form-control", "placeholder": "Npr. šta je urađeno ili šta nedostaje"}
+        ),
+    )
+
+    def clean(self):
+        podaci = super().clean()
+        if podaci.get("status") == Zadatak.Status.NIJE_OBAVLJENO and not podaci.get(
+            "komentar", ""
+        ).strip():
+            self.add_error("komentar", "Napišite zašto zadatak nije obavljen.")
+        return podaci
+
+
+class UpitiForm(BootstrapMixin, forms.Form):
+    """Filteri na stranici Upiti (admin). Sva polja su neobavezna."""
+
+    q = forms.CharField(
+        label="Pretraga",
+        required=False,
+        widget=forms.SearchInput(attrs={"placeholder": "Gost, institucija, razlog…"}),
+    )
+    od = forms.DateField(label="Od", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    do = forms.DateField(label="Do", required=False, widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"))
+    stanje = forms.ChoiceField(label="Posjete", required=False)
+    status = forms.ChoiceField(label="Status sekcija", required=False)
+    samo_moje = forms.BooleanField(label="Samo moje", required=False)
+
+    def __init__(self, *args, **kwargs):
+        from .upiti import STANJA_POSJETE, STATUSI_U_POSJETI
+
+        super().__init__(*args, **kwargs)
+        self.fields["stanje"].choices = list(STANJA_POSJETE.items())
+        self.fields["status"].choices = list(STATUSI_U_POSJETI.items())
+
+    def clean(self):
+        podaci = super().clean()
+        if podaci.get("od") and podaci.get("do") and podaci["do"] < podaci["od"]:
+            self.add_error("do", "Datum „do“ je prije datuma „od“.")
+        return podaci

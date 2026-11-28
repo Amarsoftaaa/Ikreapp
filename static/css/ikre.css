@@ -87,3 +87,27 @@ body.sa-navigacijom main {
 
 /* Istaknuto dugme "Nova" u donjoj navigaciji */
 .donja-navigacija a.nova .bi { font-size: 1.9rem; color: var(--ikre-primarna); }
+
+/* Brojke na početnoj */
+.brojka .card-body { padding: .75rem 1rem; }
+.brojka-broj { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.brojka:hover { box-shadow: 0 2px 8px rgba(0, 0, 0, .1); }
+
+/* Kalendar */
+.kalendar-mreza { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.kalendar-dan-naziv { text-align: center; color: #6b7a74; font-size: .75rem; padding-bottom: .25rem; }
+.kalendar-dan {
+  position: relative; aspect-ratio: 1 / 1; border: 0; border-radius: .4rem;
+  background: transparent; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1px; padding: 0;
+}
+.kalendar-dan:hover { background: #eef3f1; }
+.kalendar-dan.van-mjeseca { color: #b5bfbb; }
+.kalendar-dan.danas { outline: 2px solid var(--ikre-primarna); outline-offset: -2px; }
+.kalendar-dan.ima-posjeta { background: #e3efe9; font-weight: 600; }
+.kalendar-dan.izabran { background: var(--ikre-primarna); color: #fff; }
+.kalendar-tacka {
+  font-size: .6rem; line-height: 1; min-width: 1rem; padding: 1px 3px; border-radius: 1rem;
+  background: var(--ikre-primarna); color: #fff;
+}
+.kalendar-dan.izabran .kalendar-tacka { background: #fff; color: var(--ikre-primarna); }
