@@ -3,6 +3,8 @@
 from django.db import transaction
 from django.utils import timezone
 
+from notifikacije import servisi as obavijesti
+
 from .models import Gost, HistorijaZadatka, Posjeta, Zadatak
 
 
@@ -39,6 +41,7 @@ def kreiraj_posjetu(kreirao, podaci, gosti, sekcije):
             rok_od=s["rok_od"],
             rok_do=s["rok_do"],
             napomena_za_sekciju=s.get("napomena", ""),
+            podsjetnik_poslan=obavijesti.podsjetnik_nepotreban(s["rok_od"]),
         )
         HistorijaZadatka.objects.create(
             zadatak=zadatak,
@@ -47,8 +50,7 @@ def kreiraj_posjetu(kreirao, podaci, gosti, sekcije):
             novi_status=zadatak.status,
         )
         zadaci.append(zadatak)
-
-    # TODO (faza 6): email i notifikacija vođi svakog zadatka.
+        obavijesti.novi_zadatak(zadatak)
     return posjeta
 
 
@@ -103,7 +105,7 @@ def odgovori(zadatak, vodja, status, komentar=""):
         novi_status=status,
         komentar=komentar,
     )
-    # TODO (faza 6): obavijest svim adminima.
+    obavijesti.odgovor(zadatak, prvi_odgovor=stari == Zadatak.Status.NA_CEKANJU)
     return True
 
 
@@ -134,7 +136,7 @@ def _vrati_na_cekanje(zadatak, korisnik, akcija, opis, rok_od, rok_do, napomena)
     """Zadatak ponovo čeka odgovor; stari odgovor ostaje samo u historiji."""
     stari = zadatak.status
     if (rok_od, rok_do) != (zadatak.rok_od, zadatak.rok_do):
-        zadatak.podsjetnik_poslan = False
+        zadatak.podsjetnik_poslan = obavijesti.podsjetnik_nepotreban(rok_od)
         zadatak.kasnjenje_poslano = False
     zadatak.rok_od, zadatak.rok_do = rok_od, rok_do
     zadatak.napomena_za_sekciju = napomena
@@ -180,6 +182,7 @@ def _novi_ili_ponovo_dodan(posjeta, sekcija, s, korisnik, postojeci=None):
             rok_od=s["rok_od"],
             rok_do=s["rok_do"],
             napomena_za_sekciju=s.get("napomena", ""),
+            podsjetnik_poslan=obavijesti.podsjetnik_nepotreban(s["rok_od"]),
         )
         opis = ""
     else:
@@ -192,7 +195,7 @@ def _novi_ili_ponovo_dodan(posjeta, sekcija, s, korisnik, postojeci=None):
         zadatak.odgovorio = None
         zadatak.odgovoreno_u = None
         zadatak.izmijenjeno_oznaka = False
-        zadatak.podsjetnik_poslan = False
+        zadatak.podsjetnik_poslan = obavijesti.podsjetnik_nepotreban(s["rok_od"])
         zadatak.kasnjenje_poslano = False
         zadatak.save()
         opis = "Sekcija ponovo dodana na posjetu."
@@ -204,6 +207,7 @@ def _novi_ili_ponovo_dodan(posjeta, sekcija, s, korisnik, postojeci=None):
         novi_status=zadatak.status,
         komentar=opis,
     )
+    obavijesti.novi_zadatak(zadatak, obavijesti.Tip.NOVA_SEKCIJA)
     return zadatak
 
 
@@ -251,6 +255,7 @@ def izmijeni_posjetu(posjeta, korisnik, podaci, gosti, sekcije):
             continue
         if sekcija_id not in izabrane:
             _otkazi_zadatak(zadatak, korisnik, HistorijaZadatka.Akcija.SEKCIJA_UKLONJENA)
+            obavijesti.otkazano(zadatak, cijela_posjeta=False)
             dogadjaji["uklonjene"].append(zadatak)
             continue
 
@@ -275,6 +280,7 @@ def izmijeni_posjetu(posjeta, korisnik, podaci, gosti, sekcije):
             s["rok_do"],
             napomena,
         )
+        obavijesti.izmjena(zadatak, samo_rok, "Izmijenjeno: " + ", ".join(promjene_zadatka) + ".")
         dogadjaji["izmijenjene"].append(zadatak)
 
     for sekcija_id, (sekcija, s) in izabrane.items():
@@ -282,7 +288,6 @@ def izmijeni_posjetu(posjeta, korisnik, podaci, gosti, sekcije):
         if stari is None or stari.status == Zadatak.Status.OTKAZANO:
             dogadjaji["nove"].append(_novi_ili_ponovo_dodan(posjeta, sekcija, s, korisnik, stari))
 
-    # TODO (faza 6): obavijesti vođama za nove, izmijenjene i uklonjene zadatke.
     return dogadjaji
 
 
@@ -300,6 +305,6 @@ def otkazi_posjetu(posjeta, korisnik, razlog=""):
     otkazani = []
     for zadatak in posjeta.zadaci.select_for_update().exclude(status=Zadatak.Status.OTKAZANO):
         _otkazi_zadatak(zadatak, korisnik, HistorijaZadatka.Akcija.POSJETA_OTKAZANA, razlog.strip())
+        obavijesti.otkazano(zadatak, cijela_posjeta=True, razlog=razlog.strip())
         otkazani.append(zadatak)
-    # TODO (faza 6): obavijest vođama otkazanih zadataka.
     return otkazani

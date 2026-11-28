@@ -49,7 +49,7 @@
     <h2 class="h6 text-muted text-uppercase small mb-2">Zadnje obavijesti</h2>
     <div class="list-group small">
       {% for n in notifikacije %}
-        <a href="{{ n.putanja|default:'#' }}" class="list-group-item list-group-item-action {% if not n.procitano %}fw-semibold{% endif %}">
+        <a href="{% url 'notifikacije:otvori' n.pk %}" class="list-group-item list-group-item-action {% if not n.procitano %}fw-semibold{% endif %}">
           <div class="d-flex justify-content-between gap-2"><span>{{ n.naslov }}</span><span class="text-muted text-nowrap fw-normal">{{ n.kreirano|date:"d.m. H:i" }}</span></div>
           {% if n.tekst %}<div class="text-muted fw-normal">{{ n.tekst|truncatechars:100 }}</div>{% endif %}
         </a>
@@ -57,6 +57,7 @@
         <div class="list-group-item text-muted text-center py-4">Nema obavijesti.</div>
       {% endfor %}
     </div>
+    {% if notifikacije %}<a href="{% url 'notifikacije:lista' %}" class="small d-inline-block mt-2">Sve obavijesti</a>{% endif %}
   </div>
 </div>
 {% endblock %}

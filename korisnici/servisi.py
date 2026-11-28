@@ -13,6 +13,7 @@ from django.utils.encoding import force_bytes
 from django.utils.http import urlsafe_base64_encode
 
 from ikre.emailovi import apsolutni_link, posalji_email
+from notifikacije import servisi as obavijesti
 from posjete.models import HistorijaZadatka, Posjeta, Zadatak
 
 from .models import Korisnik, Sekcija
@@ -94,7 +95,9 @@ def dodijeli_vodju(sekcija, novi_vodja, izvrsio=None):
             novi_status=zadatak.status,
             komentar=opis,
         )
-    # TODO (faza 6): obavijestiti novog vođu o preuzetim zadacima.
+    if novi_vodja is not None:
+        for zadatak in otvoreni:
+            obavijesti.preuzet_zadatak(zadatak)
     return otvoreni
 
 

@@ -10,6 +10,7 @@ urlpatterns = [
     path("", views.pocetna, name="pocetna"),
     path("", include("korisnici.urls")),
     path("", include("posjete.urls")),
+    path("", include("notifikacije.urls")),
     # Django admin je samo za tehničko održavanje; svakodnevni rad ide kroz aplikaciju.
     path("django-admin/", admin.site.urls),
 ]

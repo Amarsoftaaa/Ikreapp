@@ -111,3 +111,6 @@ body.sa-navigacijom main {
   background: var(--ikre-primarna); color: #fff;
 }
 .kalendar-dan.izabran .kalendar-tacka { background: #fff; color: var(--ikre-primarna); }
+
+/* Nepročitane obavijesti */
+.obavijest-nova { border-left: 4px solid var(--ikre-primarna); background: #f3f8f6; }

@@ -51,7 +51,9 @@ python manage.py runserver
 
 Aplikacija je na http://127.0.0.1:8000/. Prijava je emailom.
 
-Kad se u razvoju doda vođa ili zatraži nova lozinka, email se ne šalje, nego se ispisuje u terminal u kojem radi `runserver`. Odatle se kopira link za postavljanje lozinke.
+U razvoju se emailovi (pozivnica, nova lozinka, obavijesti o zadacima) ne šalju, nego se ispisuju u terminal u kojem radi `runserver`. Odatle se kopira npr. link za postavljanje lozinke.
+
+Podsjetnike i obavijesti o kašnjenju u produkciji šalje `qcluster` svakih 15 minuta. Lokalno se provjera pokreće ručno: `python manage.py provjeri_rokove`.
 
 ## Testovi
 
@@ -90,7 +92,7 @@ python -c "from django.core.management.utils import get_random_secret_key as g; 
 Aplikacija u produkciji traži **dva procesa** nad istim kodom i istim `.env`:
 
 1. **Web**, npr. `gunicorn ikre.wsgi` ili drugi WSGI server. Gunicorn još nije u `requirements.txt`, pa ga dodajte prema izabranom serveru.
-2. **Pozadinski poslovi:** `python manage.py qcluster`. Bez njega se emailovi ne šalju, jer kad je `EMAIL_SINHRONO=False` čekaju u redu u bazi.
+2. **Pozadinski poslovi:** `python manage.py qcluster`. Bez njega se emailovi ne šalju, jer kad je `EMAIL_SINHRONO=False` čekaju u redu u bazi. Isti proces svakih 15 minuta pokreće provjeru rokova (podsjetnici 24h prije roka i obavijesti o kašnjenju). Raspored pravi migracija, pa ga ne treba posebno postavljati.
 
 Pri svakom deployu:
 
@@ -130,7 +132,5 @@ Poslovna pravila su u `servisi.py` fajlovima svake aplikacije, a view-ovi samo �
 | 3 | Početna, Moje obaveze, Historija, Upiti | ✅ |
 | 4 | Odgovori vođa i promjena odgovora | ✅ |
 | 5 | Izmjena i otkazivanje posjete, dodavanje i uklanjanje sekcija | ✅ |
-| 6 | Obavijesti: zvonce, emailovi, podsjetnici, kašnjenja | ⏳ |
+| 6 | Obavijesti: zvonce, emailovi, podsjetnici, kašnjenja | ✅ |
 | 7 | Završetak: mobilni dizajn, PWA, testiranje, predaja za hosting | ⏳ |
-
-Dok faza 6 nije gotova, aplikacija šalje samo dva emaila: pozivnicu novom vođi i reset lozinke. Obavijesti o posjetama i zadacima još ne idu.

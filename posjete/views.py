@@ -207,6 +207,10 @@ def zadatak(request, pk):
     kartica = request.POST.get("prikaz") == "kartica"
     if not request.user.je_admin and not je_vodja_zadatka:
         raise Http404
+    # Ko otvori zadatak (npr. iz emaila), vidio je i obavijesti o njemu.
+    request.user.notifikacije.filter(zadatak=z, procitano=False).update(
+        procitano=True, procitano_u=timezone.now()
+    )
 
     form = OdgovorForm()
     spremljeno = False

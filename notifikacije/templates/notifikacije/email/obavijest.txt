@@ -1,0 +1,10 @@
+{% autoescape off %}{{ naslov }}
+
+{{ tekst }}
+{% if link %}
+Otvorite u aplikaciji:
+{{ link }}
+{% endif %}
+--
+IKRE app · ovaj email je poslan automatski.
+{% endautoescape %}

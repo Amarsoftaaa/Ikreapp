@@ -111,7 +111,12 @@ Svaki događaj šalje email i notifikaciju u aplikaciji (zvonce s brojem neproč
   - Izmjena podataka ili gostiju → svi aktivni zadaci na čekanje; izmjena roka ili napomene sekcije → samo taj zadatak. Stari odgovor i komentar ostaju samo u historiji.
   - Ponovo dodana sekcija vraća svoj ranije otkazani zadatak (jedan zadatak po sekciji na posjeti).
   - Otkazivanje se ne može poništiti. Završena posjeta se ne može ni mijenjati ni otkazati.
-- Sljedeće: faza 6 (notifikacije: zvonce, emailovi, podsjetnici, kašnjenja). Servisi već vraćaju događaje (nove / izmijenjene / uklonjene zadatke) i imaju TODO na mjestima za obavijesti.
+- **Faza 6 – gotova**: obavijesti (`notifikacije/servisi.py`) za sve događaje iz tabele iznad, plus obavijest novom vođi o preuzetim zadacima. Zvonce s brojem nepročitanih, stranica Obavijesti; otvaranje zadatka označava njegove obavijesti pročitanim.
+  - Emailovi idu tek nakon uspješne transakcije (`on_commit`).
+  - Periodični posao `notifikacije.zadaci.provjeri_rokove` svakih 15 min (raspored u migraciji, pokreće ga `qcluster`); ručno: `manage.py provjeri_rokove`.
+  - Ako rok počinje za manje od 24h kad se zadatak napravi ili mu se promijeni rok, odvojen podsjetnik se ne šalje (obavijest o zadatku je dovoljna).
+  - Kašnjenje se javlja i za "U procesu"; kašnjenja starija od 7 dana se ne javljaju.
+- Sljedeće: faza 7 (mobilni dizajn, PWA, testiranje, predaja DevOps timu).
 
 ## Otvoreno
 
