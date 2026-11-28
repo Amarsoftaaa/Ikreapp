@@ -1,0 +1,4 @@
+<ul class="nav nav-pills tabovi mb-3">
+  <li class="nav-item"><a class="nav-link {% if aktivni == 'vodje' %}active{% endif %}" href="{% url 'korisnici:vodje' %}">Vođe</a></li>
+  <li class="nav-item"><a class="nav-link {% if aktivni == 'sekcije' %}active{% endif %}" href="{% url 'korisnici:sekcije' %}">Sekcije</a></li>
+</ul>

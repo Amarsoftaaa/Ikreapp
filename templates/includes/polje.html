@@ -1,0 +1,27 @@
+{# Jedno polje forme u Bootstrap 5 stilu. Upotreba: {% include "includes/polje.html" with polje=form.email %} #}
+{% with w=polje.field.widget.input_type %}
+<div class="mb-3">
+  {% if w == "checkbox" and not polje.field.choices %}
+    <div class="form-check">
+      {{ polje }}
+      <label class="form-check-label" for="{{ polje.id_for_label }}">{{ polje.label }}</label>
+    </div>
+  {% elif w == "checkbox" %}
+    <div class="form-label">{{ polje.label }}</div>
+    <div class="lista-izbora border rounded bg-white">
+      {% for izbor in polje %}
+        <div><label>{{ izbor.tag }} {{ izbor.choice_label }}</label></div>
+      {% empty %}
+        <div class="text-muted small">Nema ponuđenih stavki.</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <label class="form-label" for="{{ polje.id_for_label }}">
+      {{ polje.label }}{% if polje.field.required %} <span class="text-danger">*</span>{% endif %}
+    </label>
+    {{ polje }}
+  {% endif %}
+  {% if polje.help_text %}<div class="form-text">{{ polje.help_text }}</div>{% endif %}
+  {% for greska in polje.errors %}<div class="invalid-feedback d-block">{{ greska }}</div>{% endfor %}
+</div>
+{% endwith %}

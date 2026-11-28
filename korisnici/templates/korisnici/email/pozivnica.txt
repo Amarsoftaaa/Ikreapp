@@ -1,0 +1,17 @@
+{% autoescape off %}Poštovani/a {{ korisnik.ime_i_prezime }},
+
+{% if pozvao %}{{ pozvao }} vas je dodao/la kao vođu sekcije u IKRE app.{% else %}Dodani ste kao vođa sekcije u IKRE app.{% endif %}{% if sekcije %}
+Vodite: {{ sekcije|join:", " }}.{% endif %}
+
+U aplikaciji ćete dobijati zadatke svoje sekcije za najavljene posjete i potvrđivati jesu li obavljeni.
+
+Postavite lozinku na ovom linku (važi 3 dana):
+{{ link }}
+
+Nakon toga se prijavljujete emailom {{ korisnik.email }} na:
+{{ base_url }}
+
+Ako link istekne, na stranici za prijavu izaberite "Zaboravljena lozinka?".
+
+IKRE app
+{% endautoescape %}

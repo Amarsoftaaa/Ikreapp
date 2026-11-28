@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block naslov %}Postavljanje lozinke{% endblock %}
+{% block sadrzaj %}
+<div class="prijava-okvir">
+  <div class="card"><div class="card-body p-4">
+    {% if validlink %}
+      <h1 class="h5">Postavite lozinku</h1>
+      <p class="text-muted small">Najmanje 8 znakova. Ne smije biti samo brojevi ni previše slična imenu ili emailu.</p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "includes/forma.html" %}
+        <button class="btn btn-primary w-100">Spremi lozinku</button>
+      </form>
+    {% else %}
+      <h1 class="h5">Link više ne važi</h1>
+      <p class="text-muted">Link je već iskorišten ili je istekao (važi 3 dana). Zatražite novi.</p>
+      <a href="{% url 'korisnici:zaboravljena_lozinka' %}" class="btn btn-primary w-100">Zatraži novi link</a>
+    {% endif %}
+  </div></div>
+</div>
+{% endblock %}

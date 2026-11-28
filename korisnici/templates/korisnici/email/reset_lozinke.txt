@@ -1,0 +1,11 @@
+{% autoescape off %}Poštovani/a {{ korisnik.ime_i_prezime }},
+
+Zatražena je nova lozinka za vaš račun u IKRE app ({{ korisnik.email }}).
+
+Postavite novu lozinku na ovom linku (važi 3 dana):
+{{ link }}
+
+Ako niste vi tražili novu lozinku, zanemarite ovaj email. Stara lozinka i dalje važi.
+
+IKRE app
+{% endautoescape %}

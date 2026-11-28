@@ -1,0 +1,12 @@
+# IKRE app - zavisnosti
+# Instalacija:  python -m pip install -r requirements.txt
+
+Django==5.2.19              # LTS, podrzan do 2028.
+django-environ==0.14.0      # citanje .env fajla
+psycopg[binary]==3.3.9      # PostgreSQL drajver
+django-q2==1.11.1           # pozadinski poslovi i periodicni zadaci
+whitenoise==6.12.0          # serviranje statike bez nginxa
+
+# Razvoj i testiranje
+pytest==9.2.0
+pytest-django==4.14.0

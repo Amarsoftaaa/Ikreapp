@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block naslov %}{{ z.sekcija }} – {{ posjeta.naziv_gostiju }}{% endblock %}
+{% block sadrzaj %}
+<a href="{{ posjeta.get_absolute_url }}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> {{ posjeta.naziv_gostiju }}</a>
+<div class="d-flex justify-content-between align-items-start gap-2 my-2">
+  <h1 class="h4 mb-0">{{ z.sekcija }}</h1>
+  <div class="text-end">{% include "posjete/_status.html" %}</div>
+</div>
+
+<div class="card mb-3"><div class="card-body">
+  <dl class="row mb-0 small">
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Rok</dt><dd class="col-8 col-sm-9">{{ z.rok_od|date:"d.m.Y. H:i" }} – {{ z.rok_do|date:"d.m.Y. H:i" }}</dd>
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Posjeta</dt><dd class="col-8 col-sm-9">{{ posjeta.datum_dolaska|date:"d.m.Y. H:i" }} – {{ posjeta.datum_odlaska|date:"d.m.Y. H:i" }}{% if posjeta.lokacija %}, {{ posjeta.lokacija }}{% endif %}</dd>
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Razlog</dt><dd class="col-8 col-sm-9">{{ posjeta.razlog|linebreaksbr }}</dd>
+    {% if z.napomena_za_sekciju %}<dt class="col-4 col-sm-3 text-muted fw-normal">Napomena</dt><dd class="col-8 col-sm-9">{{ z.napomena_za_sekciju|linebreaksbr }}</dd>{% endif %}
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Vođa</dt><dd class="col-8 col-sm-9 mb-0">{{ z.vodja|default:"bez vođe" }}</dd>
+  </dl>
+</div></div>
+
+{% if z.je_odgovoren %}
+  <div class="card mb-3"><div class="card-body small">
+    <div class="fw-semibold">Odgovor: {{ z.get_status_display }}</div>
+    {% if z.komentar %}<div>{{ z.komentar|linebreaksbr }}</div>{% endif %}
+    <div class="text-muted">{{ z.odgovorio }}, {{ z.odgovoreno_u|date:"d.m.Y. H:i" }}</div>
+  </div></div>
+{% endif %}
+
+<div class="alert alert-light border small">
+  <i class="bi bi-info-circle"></i> Dugmad „Obavljeno“ i „Nije obavljeno“ dolaze u sljedećoj fazi.
+</div>
+
+<h2 class="h6 text-muted text-uppercase small">Historija</h2>
+<ul class="list-group mb-3 small">
+  {% for h in historija %}
+    <li class="list-group-item">
+      <div class="d-flex justify-content-between gap-2">
+        <span>{{ h.get_akcija_display }}</span>
+        <span class="text-muted text-nowrap">{{ h.kreirano|date:"d.m.Y. H:i" }}</span>
+      </div>
+      <div class="text-muted">{{ h.korisnik|default:"Sistem" }}{% if h.komentar %} · {{ h.komentar }}{% endif %}</div>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

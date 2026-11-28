@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block naslov %}{{ posjeta.naziv_gostiju }}{% endblock %}
+{% block sadrzaj %}
+{% if user.je_admin %}
+  <a href="{% url 'posjete:lista' %}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> Posjete</a>
+{% endif %}
+<div class="d-flex justify-content-between align-items-start gap-2 my-2">
+  <h1 class="h4 mb-0">{{ posjeta.naziv_gostiju }}</h1>
+  {% if posjeta.je_otkazana %}<span class="badge text-bg-secondary">Otkazana</span>
+  {% elif posjeta.je_zavrsena %}<span class="badge text-bg-light border">Završena</span>{% endif %}
+</div>
+
+<div class="card mb-3"><div class="card-body">
+  <dl class="row mb-0 small">
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Dolazak</dt><dd class="col-8 col-sm-9">{{ posjeta.datum_dolaska|date:"d.m.Y. H:i" }}</dd>
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Odlazak</dt><dd class="col-8 col-sm-9">{{ posjeta.datum_odlaska|date:"d.m.Y. H:i" }}</dd>
+    {% if posjeta.lokacija %}<dt class="col-4 col-sm-3 text-muted fw-normal">Lokacija</dt><dd class="col-8 col-sm-9">{{ posjeta.lokacija }}</dd>{% endif %}
+    <dt class="col-4 col-sm-3 text-muted fw-normal">Razlog</dt><dd class="col-8 col-sm-9">{{ posjeta.razlog|linebreaksbr }}</dd>
+    {% if posjeta.napomena %}<dt class="col-4 col-sm-3 text-muted fw-normal">Napomena</dt><dd class="col-8 col-sm-9">{{ posjeta.napomena|linebreaksbr }}</dd>{% endif %}
+    {% if user.je_admin %}<dt class="col-4 col-sm-3 text-muted fw-normal">Najavio/la</dt><dd class="col-8 col-sm-9 mb-0">{{ posjeta.kreirao }}, {{ posjeta.kreirano|date:"d.m.Y. H:i" }}</dd>{% endif %}
+  </dl>
+</div></div>
+
+<h2 class="h6 text-muted text-uppercase small">Gosti</h2>
+<div class="list-group mb-3">
+  {% for g in posjeta.gosti.all %}
+    <div class="list-group-item">
+      <div class="fw-semibold">{{ g.ime_i_prezime }}</div>
+      {% if g.funkcija or g.institucija %}<div class="small text-muted">{{ g.funkcija }}{% if g.funkcija and g.institucija %}, {% endif %}{{ g.institucija }}</div>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+
+<h2 class="h6 text-muted text-uppercase small">{% if user.je_admin %}Sekcije{% else %}Vaši zadaci{% endif %}</h2>
+{% for z in zadaci %}
+  <a href="{{ z.get_absolute_url }}" class="card mb-2 text-decoration-none text-body">
+    <div class="card-body py-3">
+      <div class="d-flex justify-content-between gap-2">
+        <div class="fw-semibold">{{ z.sekcija }}</div>
+        <div class="text-end">{% include "posjete/_status.html" %}</div>
+      </div>
+      <div class="small text-muted">
+        <i class="bi bi-clock"></i> {{ z.rok_od|date:"d.m.Y. H:i" }} – {{ z.rok_do|date:"d.m.Y. H:i" }}
+        {% if user.je_admin %} · <i class="bi bi-person"></i> {{ z.vodja|default:"bez vođe" }}{% endif %}
+      </div>
+      {% if z.komentar %}<div class="small mt-1"><i class="bi bi-chat-left-text"></i> {{ z.komentar }}</div>{% endif %}
+    </div>
+  </a>
+{% endfor %}
+{% endblock %}

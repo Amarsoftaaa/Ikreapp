@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block naslov %}{{ naslov }}{% endblock %}
+{% block sadrzaj %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <a href="{% url 'korisnici:sekcije' %}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> Sekcije</a>
+  <h1 class="h4 my-2">{{ naslov }}</h1>
+  <div class="card"><div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/forma.html" %}
+      {% if sekcija.pk %}
+        <p class="small text-muted">Promjena vođe prebacuje i otvorene zadatke (posjete koje još nisu završile) na novog vođu.</p>
+      {% endif %}
+      <button class="btn btn-primary">Spremi</button>
+      <a href="{% url 'korisnici:sekcije' %}" class="btn btn-link">Odustani</a>
+    </form>
+  </div></div>
+  <p class="small text-muted mt-3">Sekcija se ne briše, da historija posjeta ostane potpuna. Ako se više ne koristi, isključite „aktivna“.</p>
+</div></div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block naslov %}Sekcije{% endblock %}
+{% block sadrzaj %}
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h4 mb-0">Administracija</h1>
+  <a href="{% url 'korisnici:sekcija_nova' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nova sekcija</a>
+</div>
+{% include "korisnici/_admin_tabovi.html" with aktivni="sekcije" %}
+
+<div class="list-group">
+  {% for s in sekcije %}
+    <a href="{% url 'korisnici:sekcija_izmjena' s.pk %}" class="list-group-item list-group-item-action py-3 {% if not s.aktivna %}text-muted{% endif %}">
+      <div class="d-flex justify-content-between align-items-center gap-2">
+        <div>
+          <div class="fw-semibold">{{ s.naziv }}</div>
+          <div class="small">
+            {% if s.ima_vodju %}<i class="bi bi-person"></i> {{ s.vodja }}
+            {% else %}<span class="text-danger"><i class="bi bi-exclamation-circle"></i> Bez vođe</span>{% endif %}
+          </div>
+        </div>
+        <div class="text-end small">
+          {% if not s.aktivna %}<span class="badge text-bg-secondary">Neaktivna</span><br>{% endif %}
+          <span class="text-muted">{{ s.broj_zadataka }} zad.</span>
+        </div>
+      </div>
+    </a>
+  {% empty %}
+    <div class="list-group-item text-center text-muted py-5">Još nema sekcija.</div>
+  {% endfor %}
+</div>
+{% endblock %}

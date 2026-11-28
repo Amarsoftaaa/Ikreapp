@@ -1,0 +1,8 @@
+{# Sve greske forme koje nisu vezane za jedno polje, pa sva polja redom. #}
+{% for greska in form.non_field_errors %}
+  <div class="alert alert-danger">{{ greska }}</div>
+{% endfor %}
+{% for skriveno in form.hidden_fields %}{{ skriveno }}{% endfor %}
+{% for polje in form.visible_fields %}
+  {% include "includes/polje.html" with polje=polje %}
+{% endfor %}

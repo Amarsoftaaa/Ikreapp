@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block naslov %}Provjerite email{% endblock %}
+{% block sadrzaj %}
+<div class="prijava-okvir">
+  <div class="card"><div class="card-body p-4 text-center">
+    <i class="bi bi-envelope-check fs-1" style="color: var(--ikre-primarna)"></i>
+    <h1 class="h5 mt-2">Provjerite email</h1>
+    <p class="text-muted">Ako račun s tom adresom postoji, za koju minutu stići će link za novu lozinku.
+      Ako ga ne vidite, pogledajte i spam.</p>
+    <a href="{% url 'korisnici:prijava' %}" class="btn btn-outline-primary">Nazad na prijavu</a>
+  </div></div>
+</div>
+{% endblock %}

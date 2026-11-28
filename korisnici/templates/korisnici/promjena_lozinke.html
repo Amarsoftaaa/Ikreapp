@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block naslov %}Promjena lozinke{% endblock %}
+{% block sadrzaj %}
+<div class="row justify-content-center"><div class="col-lg-6">
+  <h1 class="h4 mb-3">Promjena lozinke</h1>
+  <div class="card"><div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/forma.html" %}
+      <button class="btn btn-primary">Spremi</button>
+      <a href="{% url 'pocetna' %}" class="btn btn-link">Odustani</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

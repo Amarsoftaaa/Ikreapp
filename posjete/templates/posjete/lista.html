@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block naslov %}Posjete{% endblock %}
+{% block sadrzaj %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Posjete</h1>
+  <a href="{% url 'posjete:nova' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nova posjeta</a>
+</div>
+
+<h2 class="h6 text-muted text-uppercase small">Nadolazeće i u toku</h2>
+{% for p in nadolazece %}
+  {% include "posjete/_kartica.html" %}
+{% empty %}
+  <div class="card mb-3"><div class="card-body text-center text-muted py-4">
+    Nema najavljenih posjeta. <a href="{% url 'posjete:nova' %}">Najavite novu.</a>
+  </div></div>
+{% endfor %}
+
+{% if zavrsene %}
+  <h2 class="h6 text-muted text-uppercase small mt-4">Završene</h2>
+  {% for p in zavrsene %}{% include "posjete/_kartica.html" %}{% endfor %}
+{% endif %}
+{% endblock %}

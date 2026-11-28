@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtualno okruzenje
+.venv/
+venv/
+
+# Django
+*.log
+db.sqlite3
+db.sqlite3-journal
+/staticfiles/
+/media/
+
+# Okruzenje
+.env
+.env.local
+
+# Urednici
+.vscode/
+.idea/
+*.swp
+
+# Windows / macOS
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,20 @@
+{# Kartica posjete u listama. #}
+<a href="{{ p.get_absolute_url }}" class="card mb-2 text-decoration-none text-body {% if p.je_otkazana %}opacity-75{% endif %}">
+  <div class="card-body py-3">
+    <div class="d-flex justify-content-between gap-2">
+      <div class="min-w-0">
+        <div class="fw-semibold text-truncate">{{ p.naziv_gostiju }}</div>
+        <div class="small text-muted">
+          <i class="bi bi-calendar-event"></i> {{ p.datum_dolaska|date:"d.m.Y. H:i" }} – {{ p.datum_odlaska|date:"d.m.Y. H:i" }}
+        </div>
+        {% if p.lokacija %}<div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ p.lokacija }}</div>{% endif %}
+      </div>
+      {% if p.je_otkazana %}<span class="badge text-bg-secondary align-self-start">Otkazana</span>{% endif %}
+    </div>
+    <div class="mt-2 d-flex flex-wrap gap-1">
+      {% for z in p.zadaci.all %}
+        <span class="badge rounded-pill border {% if z.status == 'OBAVLJENO' %}text-bg-success{% elif z.status == 'NIJE_OBAVLJENO' or z.kasni %}text-bg-danger{% elif z.status == 'OTKAZANO' %}text-bg-secondary{% else %}text-bg-light{% endif %}">{{ z.sekcija }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</a>

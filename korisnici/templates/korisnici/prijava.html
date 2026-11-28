@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block naslov %}Prijava{% endblock %}
+{% block sadrzaj %}
+<div class="prijava-okvir">
+  <div class="text-center mb-4">
+    <div class="display-6 fw-semibold" style="color: var(--ikre-primarna)">IKRE</div>
+    <div class="text-muted">Najave posjeta i zadaci sekcija</div>
+  </div>
+  <div class="card"><div class="card-body p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "includes/forma.html" %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary w-100">Prijava</button>
+    </form>
+    <div class="text-center mt-3">
+      <a href="{% url 'korisnici:zaboravljena_lozinka' %}" class="small">Zaboravljena lozinka?</a>
+    </div>
+  </div></div>
+  <p class="text-center small text-muted mt-3">Račun otvara administrator. Javne registracije nema.</p>
+</div>
+{% endblock %}

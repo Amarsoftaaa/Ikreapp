@@ -1,0 +1,10 @@
+<div class="gost border rounded p-3 mb-2 position-relative {% if g.DELETE.value %}d-none{% endif %}">
+  {% for greska in g.non_field_errors %}<div class="text-danger small">{{ greska }}</div>{% endfor %}
+  <button type="button" class="btn-close position-absolute top-0 end-0 m-2 ukloni-gosta" aria-label="Ukloni gosta"></button>
+  <div class="d-none">{{ g.DELETE }}</div>
+  {% include "includes/polje.html" with polje=g.ime_i_prezime %}
+  <div class="row">
+    <div class="col-sm-6">{% include "includes/polje.html" with polje=g.institucija %}</div>
+    <div class="col-sm-6">{% include "includes/polje.html" with polje=g.funkcija %}</div>
+  </div>
+</div>

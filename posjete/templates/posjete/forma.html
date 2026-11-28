@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block naslov %}Nova posjeta{% endblock %}
+{% block sadrzaj %}
+<div class="row justify-content-center"><div class="col-lg-8">
+<a href="{% url 'posjete:lista' %}" class="small text-decoration-none"><i class="bi bi-chevron-left"></i> Posjete</a>
+<h1 class="h4 my-2">Nova posjeta</h1>
+
+<form method="post" novalidate id="forma-posjete">
+  {% csrf_token %}
+  {% for greska in form.non_field_errors %}<div class="alert alert-danger">{{ greska }}</div>{% endfor %}
+
+  {# 1. Podaci o posjeti #}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6 mb-3"><span class="badge text-bg-primary me-1">1</span> Podaci o posjeti</h2>
+    {% include "includes/polje.html" with polje=form.razlog %}
+    {% include "includes/polje.html" with polje=form.lokacija %}
+    <div class="row">
+      <div class="col-sm-6">{% include "includes/polje.html" with polje=form.datum_dolaska %}</div>
+      <div class="col-sm-6">{% include "includes/polje.html" with polje=form.datum_odlaska %}</div>
+    </div>
+    {% include "includes/polje.html" with polje=form.napomena %}
+  </div></div>
+
+  {# 2. Gosti #}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6 mb-3"><span class="badge text-bg-primary me-1">2</span> Gosti</h2>
+    {{ gosti.management_form }}
+    {% for greska in gosti.non_form_errors %}<div class="alert alert-danger py-2">{{ greska }}</div>{% endfor %}
+    <div id="gosti">
+      {% for g in gosti %}{% include "posjete/_gost.html" with g=g %}{% endfor %}
+    </div>
+    <template id="gost-sablon">{% include "posjete/_gost.html" with g=gosti.empty_form %}</template>
+    <button type="button" class="btn btn-outline-primary btn-sm" id="dodaj-gosta">
+      <i class="bi bi-person-plus"></i> Dodaj gosta
+    </button>
+  </div></div>
+
+  {# 3. Sekcije #}
+  <div class="card mb-3"><div class="card-body">
+    <h2 class="h6 mb-1"><span class="badge text-bg-primary me-1">3</span> Sekcije</h2>
+    <p class="small text-muted">Označite šta je potrebno. Za svaku sekciju nastaje zadatak koji dobija njen vođa.</p>
+    {% for sf in sekcije_forme %}
+      <div class="border rounded mb-2 sekcija-blok {% if sf.errors %}border-danger{% endif %}">
+        <div class="form-check p-3 ps-5 mb-0">
+          {{ sf.ukljucena }}
+          <label class="form-check-label fw-semibold" for="{{ sf.ukljucena.id_for_label }}">{{ sf.sekcija.naziv }}</label>
+          <div class="small text-muted">
+            {% if sf.sekcija.ima_vodju %}<i class="bi bi-person"></i> {{ sf.sekcija.vodja }}
+            {% else %}<span class="text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Nema vođu – zadatak će čekati dodjelu</span>{% endif %}
+          </div>
+        </div>
+        <div class="sekcija-detalji px-3 pb-1 {% if not sf.ukljucena.value %}d-none{% endif %}">
+          <div class="row">
+            <div class="col-sm-6">{% include "includes/polje.html" with polje=sf.rok_od %}</div>
+            <div class="col-sm-6">{% include "includes/polje.html" with polje=sf.rok_do %}</div>
+          </div>
+          {% include "includes/polje.html" with polje=sf.napomena %}
+        </div>
+      </div>
+    {% empty %}
+      <div class="text-muted small">Nema aktivnih sekcija. Dodajte ih u <a href="{% url 'korisnici:sekcije' %}">Administraciji</a>.</div>
+    {% endfor %}
+  </div></div>
+
+  <div class="d-flex gap-2 mb-4">
+    <button class="btn btn-primary flex-grow-1 flex-sm-grow-0">Spremi posjetu</button>
+    <a href="{% url 'posjete:lista' %}" class="btn btn-link">Odustani</a>
+  </div>
+</form>
+</div></div>
+{% endblock %}
+{% block skripte %}<script src="{% static 'js/forma_posjete.js' %}"></script>{% endblock %}

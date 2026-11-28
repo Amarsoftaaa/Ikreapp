@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block naslov %}Početna{% endblock %}
+{% block sadrzaj %}
+<h1 class="h4 mb-3">Dobro došli, {{ user.get_short_name }}</h1>
+
+{% if user.je_admin %}
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h6 text-muted text-uppercase small mb-0">Nadolazeće posjete</h2>
+    <a href="{% url 'posjete:lista' %}" class="small">Sve posjete</a>
+  </div>
+  {% for p in posjete %}
+    {% include "posjete/_kartica.html" %}
+  {% empty %}
+    <div class="card"><div class="card-body text-center text-muted py-4">
+      Nema najavljenih posjeta.
+      <div class="mt-2"><a href="{% url 'posjete:nova' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Nova posjeta</a></div>
+    </div></div>
+  {% endfor %}
+{% else %}
+  <h2 class="h6 text-muted text-uppercase small">Vaši otvoreni zadaci</h2>
+  {% for z in zadaci %}
+    <a href="{{ z.get_absolute_url }}" class="card mb-2 text-decoration-none text-body">
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between gap-2">
+          <div class="fw-semibold">{{ z.sekcija }} · {{ z.posjeta.naziv_gostiju }}</div>
+          <div class="text-end">{% include "posjete/_status.html" %}</div>
+        </div>
+        <div class="small text-muted"><i class="bi bi-clock"></i> rok {{ z.rok_od|date:"d.m.Y. H:i" }} – {{ z.rok_do|date:"d.m.Y. H:i" }}</div>
+      </div>
+    </a>
+  {% empty %}
+    <div class="card"><div class="card-body text-center text-muted py-4">
+      Nemate otvorenih zadataka.
+      {% with sekcije=user.sekcije.all %}
+        <div class="small mt-1">{% if sekcije %}Vodite: {{ sekcije|join:", " }}{% else %}Još vam nije dodijeljena nijedna sekcija.{% endif %}</div>
+      {% endwith %}
+    </div></div>
+  {% endfor %}
+{% endif %}
+{% endblock %}
